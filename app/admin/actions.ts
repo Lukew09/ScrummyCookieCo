@@ -178,6 +178,38 @@ const collectionSlotSchema = z.object({
   path: ["endTime"],
 });
 
+function parseUkLocalDateTime(value: string): Date | null {
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/.exec(value);
+  if (!match) return null;
+  const [, yearText, monthText, dayText, hourText, minuteText] = match;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const hour = Number(hourText);
+  const minute = Number(minuteText);
+  const wallClock = Date.UTC(year, month - 1, day, hour, minute);
+  const check = new Date(wallClock);
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day || hour > 23 || minute > 59) return null;
+
+  const formatter = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/London",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const parts = formatter.formatToParts(new Date(wallClock));
+  const part = (type: string) => Number(parts.find((item) => item.type === type)?.value);
+  const localAsUtc = Date.UTC(part("year"), part("month") - 1, part("day"), part("hour"), part("minute"));
+  const result = new Date(wallClock - (localAsUtc - wallClock));
+  const verified = formatter.formatToParts(result);
+  const valueOf = (type: string) => verified.find((item) => item.type === type)?.value;
+  if (valueOf("year") !== yearText || valueOf("month") !== monthText || valueOf("day") !== dayText || valueOf("hour") !== hourText || valueOf("minute") !== minuteText) return null;
+  return result;
+}
+
 export async function createCollectionSlotAction(fd: FormData) {
   await requireAdmin();
   const parsed = collectionSlotSchema.safeParse({
@@ -193,8 +225,10 @@ export async function createCollectionSlotAction(fd: FormData) {
 
   const value = parsed.data;
   const date = new Date(`${value.date}T00:00:00.000Z`);
-  const cutoffAt = value.cutoffAt ? new Date(value.cutoffAt) : null;
-  if (Number.isNaN(date.getTime()) || (cutoffAt && Number.isNaN(cutoffAt.getTime()))) {
+  const validDate = date.toISOString().slice(0, 10) === value.date;
+  const cutoffAt = value.cutoffAt ? parseUkLocalDateTime(value.cutoffAt) : null;
+  const slotStart = parseUkLocalDateTime(`${value.date}T${value.startTime}`);
+  if (!validDate || !slotStart || (value.cutoffAt && (!cutoffAt || cutoffAt >= slotStart))) {
     redirect("/admin/collection?error=details");
   }
 
