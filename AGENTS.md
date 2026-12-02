@@ -46,8 +46,10 @@ Build these areas:
    - Support collection-date selection, subject to configurable availability and capacity.
    - Include a special-request/comments field.
    - Show a clear allergen notice and link to the business's confirmed allergen information.
-   - Integrate Stripe Checkout using server-side session creation and verified webhooks. Do not mark orders paid based only on a browser redirect.
-   - Provide order confirmation and customer email notifications.
+   - Initially accept orders with payment due on collection by card or cash; clearly tell customers secure online payments are coming soon.
+   - Record collection payment only through an authenticated admin action; do not mark an order fulfilled until payment is recorded.
+   - Integrate Stripe Checkout in the later secure-payments stage using server-side session creation and verified webhooks. Do not mark orders paid based only on a browser redirect.
+   - Provide customer confirmation and business notification emails through a transactional email outbox.
 
 4. **Customer information**
    - Contact, FAQs, collection information, privacy policy, terms and cancellation/refund information.
