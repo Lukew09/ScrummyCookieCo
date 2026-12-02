@@ -124,7 +124,7 @@ export async function updateOrderStatusAction(fd: FormData) {
           where: {
             id: current.collectionSlotId,
             isActive: true,
-            bookedCount: { lt: tx.collectionSlot.fields.capacity },
+            bookedCount: { lt: prisma.collectionSlot.fields.capacity },
           },
           data: { bookedCount: { increment: 1 } },
         });
@@ -269,10 +269,11 @@ export async function updateCollectionSlotAction(fd: FormData) {
   if (!slot) redirect("/admin/collection?error=missing");
   if (capacity < slot.bookedCount) redirect("/admin/collection?error=capacity");
 
-  await prisma.collectionSlot.update({
-    where: { id },
+  const changed = await prisma.collectionSlot.updateMany({
+    where: { id, bookedCount: slot.bookedCount },
     data: { capacity, isActive },
   });
+  if (changed.count !== 1) redirect("/admin/collection?error=conflict");
   revalidatePath("/admin/collection");
   revalidatePath("/checkout");
   revalidatePath("/api/orders");
