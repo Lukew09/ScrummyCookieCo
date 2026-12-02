@@ -1,9 +1,11 @@
+import Link from "next/link";
+
 export function SiteFooter() {
   return (
     <footer className="bg-[var(--chocolate)] text-[var(--cream)]">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr] lg:px-12 lg:py-20">
         <div>
-          <a className="font-serif text-4xl font-bold tracking-[-0.07em]" href="/">scrummy<span className="text-[var(--caramel-light)]">.</span></a>
+          <Link className="font-serif text-4xl font-bold tracking-[-0.07em]" href="/">scrummy<span className="text-[var(--caramel-light)]">.</span></Link>
           <p className="mt-4 max-w-xs text-sm leading-6 text-white/65">A little bite of happiness. A fresh cookie chapter is taking shape.</p>
         </div>
         <div>
