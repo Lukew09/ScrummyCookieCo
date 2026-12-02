@@ -189,12 +189,12 @@ export async function markOrderPaidAction(fd: FormData) {
   const returnStatus = z.enum(["ALL", "PENDING_REVIEW", "CONFIRMED", "FULFILLED", "CANCELLED", "EXPIRED"]).safeParse(fd.get("returnStatus"));
   if (!id || !returnStatus.success) throw new Error("Invalid payment update.");
 
+  const current = await prisma.order.findUnique({ where: { id }, select: { status: true, paymentStatus: true } });
+  if (!current || !canRecordCollectionPayment(current)) {
+    redirect(`/admin/orders?error=payment-conflict${returnStatus.data === "ALL" ? "" : `&status=${returnStatus.data}`}`);
+  }
   const changed = await prisma.order.updateMany({
-    where: {
-      id,
-      paymentStatus: "UNPAID",
-      status: { in: ["PENDING_REVIEW", "CONFIRMED"] },
-    },
+    where: { id, paymentStatus: "UNPAID", status: current.status },
     data: { paymentStatus: "PAID" },
   });
   if (changed.count !== 1) {
