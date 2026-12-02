@@ -21,7 +21,7 @@ const productSchema = z.object({
   imageClass: z.string().trim().min(1, "Enter an image class.").max(80, "Image classes must be 80 characters or fewer."),
   imageAlt: z.string().trim().min(5, "Enter at least 5 characters describing the image.").max(180, "Keep image alt text to 180 characters or fewer."),
   featured: z.string().optional(),
-  pricePence: z.string().optional().refine((value) => !value?.trim() || /^\\d+$/.test(value.trim()), "Enter the price as whole pence, for example 250.").refine((value) => !value?.trim() || Number(value) <= 1_000_000, "The maximum price is £10,000."),
+  pricePence: z.string().optional().refine((value) => !value?.trim() || /^\d+$/.test(value.trim()), "Enter the price as whole pence, for example 250.").refine((value) => !value?.trim() || Number(value) <= 1_000_000, "The maximum price is £10,000."),
   ingredients: z.string().max(3000, "Ingredients must be 3,000 characters or fewer.").optional(),
   allergenInfo: z.string().max(2000, "Allergen information must be 2,000 characters or fewer.").optional(),
 });
