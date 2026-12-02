@@ -1,10 +1,9 @@
 import { prisma } from "@/lib/prisma";
+import { ukTodayStart } from "@/lib/collection";
 import { collectionOrderExpiryAt } from "@/lib/order-policy";
 
 export async function expirePastCollectionOrders(now = new Date()) {
-  const today = new Date(new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit",
-  }).format(now) + "T00:00:00.000Z");
+  const today = ukTodayStart(now);
 
   const candidates = await prisma.order.findMany({
     where: {
