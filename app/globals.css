@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #fbf7ef;
+  --cream-deep: #f2e9dc;
+  --paper: #fffdf9;
+  --chocolate: #38251e;
+  --chocolate-soft: #62483c;
+  --caramel: #b77a45;
+  --caramel-light: #e7c9a6;
+  --sage: #68715a;
+  --line: rgba(56, 37, 30, 0.14);
+  --shadow: 0 22px 70px rgba(56, 37, 30, 0.12);
+}
+
+@theme inline {
+  --color-cream: var(--cream);
+  --color-chocolate: var(--chocolate);
+  --color-caramel: var(--caramel);
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--chocolate);
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible {
+  outline: 3px solid var(--caramel);
+  outline-offset: 4px;
+}
+::selection { background: var(--caramel-light); color: var(--chocolate); }
+.site-shell { overflow: hidden; }
+.eyebrow {
+  color: var(--caramel);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.display-heading {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+}
+.hero-photo {
+  background-image:
+    linear-gradient(180deg, rgba(33, 20, 14, 0.02) 35%, rgba(33, 20, 14, 0.34) 100%),
+    url("https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=1800&q=88");
+  background-position: center;
+  background-size: cover;
+}
+.cookie-photo-one { background-image: url("https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=900&q=85"); }
+.cookie-photo-two { background-image: url("https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=900&q=85"); }
+.cookie-photo-three { background-image: url("https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=900&q=85"); }
+.photo-placeholder {
+  background-position: center;
+  background-size: cover;
+  background-color: var(--cream-deep);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lift-on-hover { transition: transform 220ms ease, box-shadow 220ms ease; }
+  .lift-on-hover:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+}
