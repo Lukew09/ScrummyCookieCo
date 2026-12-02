@@ -2,9 +2,9 @@ name: Application quality checks
 
 on:
   pull_request:
-    branches: [main, stage-1-foundation, stage-2-product-catalogue]
+    branches: [main, stage-1-foundation, stage-2-product-catalogue, stage-3-basket-checkout, stage-4-database-admin]
   push:
-    branches: [main, stage-1-foundation, stage-2-product-catalogue, stage-3-basket-checkout]
+    branches: [main, stage-1-foundation, stage-2-product-catalogue, stage-3-basket-checkout, stage-4-database-admin]
 
 permissions:
   contents: read
@@ -13,6 +13,9 @@ jobs:
   quality:
     name: Lint, typecheck and production build
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/scrummy_ci
+      AUTH_SECRET: ci-only-secret-that-is-at-least-32-characters
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -20,7 +23,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Install dependencies
         run: npm install
       - name: Run ESLint
