@@ -99,6 +99,8 @@ model Order {
   customerEmail   String
   comments        String?        @db.Text
   status          OrderStatus    @default(PENDING_REVIEW)
+  paymentStatus   PaymentStatus  @default(UNPAID)
+  paymentMethod   CollectionPaymentMethod?
   totalPence      Int?
   isDemo          Boolean        @default(true)
   collectionSlotId String?
