@@ -112,6 +112,7 @@ export async function POST(request: Request) {
       customer_email: customer.email.trim().toLowerCase(),
       client_reference_id: order.id,
       metadata: { orderId: order.id, orderNumber: order.orderNumber },
+      payment_intent_data: { metadata: { orderId: order.id, orderNumber: order.orderNumber } },
       line_items: order.products.map((item) => ({
         quantity: item.quantity,
         price_data: {
