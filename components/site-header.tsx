@@ -9,7 +9,7 @@ const navigation = [
 
 function PrimaryLogo() {
   return (
-    <svg aria-hidden="true" className="h-[86px] w-[86px] shrink-0 sm:h-[104px] sm:w-[104px]" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg aria-hidden="true" className="h-[76px] w-[76px] shrink-0 sm:h-[94px] sm:w-[94px] lg:h-[104px] lg:w-[104px]" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <path id="scrummy-logo-top" d="M 31 108 A 79 79 0 0 1 189 108" />
         <path id="scrummy-logo-bottom" d="M 35 133 A 77 77 0 0 0 185 133" />
@@ -47,19 +47,16 @@ export function SiteHeader() {
       <div className="gingham-surface flex items-center justify-center py-1.5 text-[.62rem] font-semibold tracking-[.18em] text-[var(--scrummy-navy)]">
         FRESHLY BAKED, ALWAYS SCRUMMY <span className="brand-heart ml-2">♥</span>
       </div>
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-2 sm:gap-5 sm:px-8 lg:px-12">
-        <div className="flex min-w-0 items-center gap-4 sm:gap-7">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:gap-6 sm:px-8 lg:px-12">
+        <Link aria-label="Scrummy Cookie Co. home" className="group flex shrink-0 items-center justify-center rounded-full transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--dusty-pink)]" href="/">
+          <span className="sr-only">Scrummy Cookie Co. home</span>
+          <PrimaryLogo />
+        </Link>
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-4 sm:gap-7 lg:gap-10">
           <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex lg:gap-9">
-            {navigation.map((item) => <Link className="font-[var(--font-heading)] text-[.9rem] font-medium tracking-wide text-[var(--scrummy-navy)] transition-colors hover:text-[var(--dusty-pink)]" href={item.href} key={item.label}>{item.label}</Link>)}
+            {navigation.map((item) => <Link className="whitespace-nowrap font-[var(--font-heading)] text-[.9rem] font-medium tracking-wide text-[var(--scrummy-navy)] transition-colors hover:text-[var(--dusty-pink)]" href={item.href} key={item.label}>{item.label}</Link>)}
           </nav>
-          <div className="md:hidden"><CartIndicator /></div>
-        </div>
-        <div className="flex items-center gap-3 sm:gap-5">
-          <div className="hidden md:block"><CartIndicator /></div>
-          <Link aria-label="Scrummy Cookie Co. home" className="group flex shrink-0 items-center justify-center rounded-full transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--dusty-pink)]" href="/">
-            <span className="sr-only">Scrummy Cookie Co. home</span>
-            <PrimaryLogo />
-          </Link>
+          <div className="shrink-0"><CartIndicator /></div>
         </div>
       </div>
       <nav aria-label="Mobile navigation" className="flex items-center justify-center gap-7 border-t border-[var(--line)] bg-white/50 px-4 py-2.5 md:hidden">
