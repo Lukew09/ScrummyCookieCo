@@ -6,8 +6,8 @@ export function ProductQuantity() {
   const [quantity, setQuantity] = useState(1);
 
   return (
-    <div className="mt-8">
-      <label className="eyebrow mb-3 block !text-[0.6rem]" htmlFor="demo-quantity">Quantity preview</label>
+    <fieldset className="mt-8">
+      <legend className="eyebrow mb-3 !text-[0.6rem]">Quantity preview</legend>
       <div className="inline-flex items-center rounded-full border border-[var(--line)] bg-[var(--paper)] p-1">
         <button
           aria-label="Decrease quantity"
@@ -18,7 +18,7 @@ export function ProductQuantity() {
         >
           −
         </button>
-        <output className="w-10 text-center text-sm font-semibold tabular-nums" htmlFor="demo-quantity">{quantity}</output>
+        <output aria-live="polite" className="w-10 text-center text-sm font-semibold tabular-nums">{quantity}</output>
         <button
           aria-label="Increase quantity"
           className="flex h-10 w-10 items-center justify-center rounded-full text-xl transition-colors hover:bg-[var(--cream-deep)]"
@@ -29,6 +29,6 @@ export function ProductQuantity() {
         </button>
       </div>
       <p className="mt-3 max-w-sm text-xs leading-5 text-[var(--chocolate-soft)]">This is a quantity-selection preview only. Basket and ordering functionality is planned for Stage 3.</p>
-    </div>
+    </fieldset>
   );
 }
