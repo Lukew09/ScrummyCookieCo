@@ -27,18 +27,23 @@ export async function POST(request: Request) {
     await prisma.$transaction(async (tx) => {
       const alreadyProcessed = await tx.stripeWebhookEvent.findUnique({ where: { eventId: event.id } });
       if (alreadyProcessed) {
-        if ("data" in event && event.data.object && "metadata" in event.data.object) {
-          orderId = (event.data.object.metadata?.orderId as string | undefined) ?? null;
-        }
+        const metadata = (event.data.object as { metadata?: Record<string, string> }).metadata;
+        orderId = metadata?.orderId ?? null;
         return;
       }
 
-      const object = event.data.object as Stripe.Checkout.Session;
-      if (event.type.startsWith("checkout.session.") && object.metadata?.orderId) {
-        orderId = object.metadata.orderId;
-        const order = await tx.order.findUnique({ where: { id: orderId }, select: { id: true, paymentStatus: true, collectionSlotId: true } });
+      if (event.type === "payment_intent.payment_failed") {
+        const intent = event.data.object as Stripe.PaymentIntent;
+        orderId = intent.metadata?.orderId ?? null;
+        if (orderId) {
+          await tx.order.updateMany({ where: { id: orderId, paymentStatus: "PENDING" }, data: { paymentStatus: "FAILED" } });
+        }
+      } else if (event.type.startsWith("checkout.session.")) {
+        const object = event.data.object as Stripe.Checkout.Session;
+        orderId = object.metadata?.orderId ?? null;
+        const order = orderId ? await tx.order.findUnique({ where: { id: orderId }, select: { id: true, paymentStatus: true, collectionSlotId: true, customerEmail: true } }) : null;
         if (order) {
-          if (event.type === "checkout.session.completed" && object.payment_status === "paid") {
+          if ((event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") && object.payment_status === "paid") {
             await tx.order.update({
               where: { id: order.id },
               data: {
@@ -50,12 +55,12 @@ export async function POST(request: Request) {
             });
             await tx.emailOutbox.createMany({
               data: [
-                { orderId: order.id, type: "CUSTOMER_CONFIRMATION", recipient: object.customer_details?.email ?? "" },
+                { orderId: order.id, type: "CUSTOMER_CONFIRMATION", recipient: object.customer_details?.email ?? order.customerEmail },
                 { orderId: order.id, type: "BUSINESS_NOTIFICATION", recipient: process.env.BUSINESS_NOTIFICATION_EMAIL ?? "" },
               ].filter((entry) => entry.recipient.length > 0),
               skipDuplicates: true,
             });
-          } else if (event.type === "checkout.session.expired" && order.paymentStatus === "PENDING") {
+          } else if (event.type === "checkout.session.expired" && ["PENDING", "FAILED"].includes(order.paymentStatus)) {
             await tx.order.update({ where: { id: order.id }, data: { paymentStatus: "EXPIRED", status: "CANCELLED" } });
             if (order.collectionSlotId) {
               await tx.collectionSlot.updateMany({
