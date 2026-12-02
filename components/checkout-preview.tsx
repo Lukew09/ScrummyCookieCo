@@ -37,7 +37,7 @@ export function CheckoutPreview() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/checkout", { cache: "no-store" })
+    fetch("/api/orders", { cache: "no-store" })
       .then(async (response) => {
         const data = (await response.json()) as AvailabilityResponse;
         if (!response.ok) throw new Error(data.message ?? "Collection availability could not be loaded.");
@@ -63,7 +63,7 @@ export function CheckoutPreview() {
     }
     setBusy(true);
     try {
-      const response = await fetch("/api/orders", {
+      const response = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -81,7 +81,7 @@ export function CheckoutPreview() {
         setResult("Secure checkout could not be started. Please try again.");
       }
     } catch {
-      setResult("We couldn't reach the demo order validator. Please try again.");
+      setResult("We couldn't reach secure checkout. Please try again.");
     } finally {
       setBusy(false);
     }
