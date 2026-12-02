@@ -80,7 +80,7 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
                     <input type="hidden" name="id" value={order.id}/><input type="hidden" name="returnStatus" value={status || "ALL"}/>
                     <label htmlFor={`status-${order.id}`} className="eyebrow">Order status</label>
                     <select id={`status-${order.id}`} name="status" defaultValue={order.status} className="rounded-xl border border-[var(--line)] p-2 text-sm">
-                      <option value="PENDING_REVIEW">Pending review</option><option value="CONFIRMED">Confirmed</option><option value="FULFILLED" disabled={order.paymentStatus !== "PAID"}>Fulfilled {order.paymentStatus !== "PAID" ? "(payment required)" : ""}</option><option value="CANCELLED">Cancelled</option>
+                      <option value="PENDING_REVIEW">Pending review</option><option value="CONFIRMED">Confirmed</option><option value="FULFILLED" disabled={order.paymentStatus !== "PAID"}>Fulfilled {order.paymentStatus !== "PAID" ? "(payment required)" : ""}</option><option value="CANCELLED" disabled={order.paymentStatus === "PAID"}>Cancelled{order.paymentStatus === "PAID" ? " (refund required)" : ""}</option>
                     </select>
                     <button className="rounded-full bg-[var(--scrummy-navy)] px-4 py-2 text-xs font-bold text-white">Save status</button>
                   </form>}
