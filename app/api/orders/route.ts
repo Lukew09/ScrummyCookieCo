@@ -133,7 +133,7 @@ export async function POST(request: Request) {
           id: body.collectionSlotId as string,
           isActive: true,
           date: { gte: ukTodayStart() },
-          bookedCount: { lt: tx.collectionSlot.fields.capacity },
+          bookedCount: { lt: prisma.collectionSlot.fields.capacity },
           OR: [{ cutoffAt: null }, { cutoffAt: { gt: now } }],
         },
         data: { bookedCount: { increment: 1 } },
