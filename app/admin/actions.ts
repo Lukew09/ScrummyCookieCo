@@ -196,7 +196,7 @@ export async function createCollectionSlotAction(fd: FormData) {
 
   const value = parsed.data;
   const date = new Date(`${value.date}T00:00:00.000Z`);
-  const validDate = date.toISOString().slice(0, 10) === value.date;
+  const validDate = !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value.date;
   const cutoffAt = value.cutoffAt ? parseUkLocalDateTime(value.cutoffAt) : null;
   const slotStart = parseUkLocalDateTime(`${value.date}T${value.startTime}`);
   if (!validDate || !slotStart || (value.cutoffAt && (!cutoffAt || cutoffAt >= slotStart))) {
