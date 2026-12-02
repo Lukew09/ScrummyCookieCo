@@ -115,10 +115,11 @@ export async function updateOrderStatusAction(fd: FormData) {
     await prisma.$transaction(async (tx) => {
       const current = await tx.order.findUnique({
         where: { id },
-        select: { status: true, collectionSlotId: true },
+        select: { status: true, collectionSlotId: true, paymentStatus: true, isDemo: true },
       });
       if (!current) throw new Error("ORDER_NOT_FOUND");
       if (current.status === status.data) return;
+      if (!current.isDemo && current.paymentStatus !== "PAID") throw new Error("ORDER_NOT_PAID");
 
       if (current.status === "CANCELLED" && status.data !== "CANCELLED" && current.collectionSlotId) {
         const reserved = await tx.collectionSlot.updateMany({
@@ -154,6 +155,9 @@ export async function updateOrderStatusAction(fd: FormData) {
     }
     if (error instanceof Error && error.message === "ORDER_NOT_FOUND") {
       redirect("/admin/orders?error=missing");
+    }
+    if (error instanceof Error && error.message === "ORDER_NOT_PAID") {
+      redirect("/admin/orders?error=unpaid");
     }
     if (error instanceof Error && error.message === "ORDER_CHANGED") {
       redirect("/admin/orders?error=conflict");
