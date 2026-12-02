@@ -9,8 +9,7 @@ function escapeHtml(value: string) {
 export async function processOrderEmailOutbox(orderId: string) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
-  const businessEmail = process.env.BUSINESS_NOTIFICATION_EMAIL;
-  if (!apiKey || !from || !businessEmail) return;
+  if (!apiKey || !from) return;
 
   const order = await prisma.order.findUnique({
     where: { id: orderId },
