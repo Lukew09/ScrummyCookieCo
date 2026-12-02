@@ -108,16 +108,18 @@ export async function updateOrderStatusAction(fd: FormData) {
   await requireAdmin();
   const id = String(fd.get("id") || "");
   const status = z.enum(["PENDING_REVIEW", "CONFIRMED", "FULFILLED", "CANCELLED"]).safeParse(fd.get("status"));
-  const returnStatus = z.enum(["ALL", "PENDING_REVIEW", "CONFIRMED", "FULFILLED", "CANCELLED"]).safeParse(fd.get("returnStatus"));
+  const returnStatus = z.enum(["ALL", "PENDING_REVIEW", "CONFIRMED", "FULFILLED", "CANCELLED", "EXPIRED"]).safeParse(fd.get("returnStatus"));
   if (!id || !status.success || !returnStatus.success) throw new Error("Invalid order update.");
 
   try {
     await prisma.$transaction(async (tx) => {
       const current = await tx.order.findUnique({
         where: { id },
-        select: { status: true, collectionSlotId: true },
+        select: { status: true, paymentStatus: true, collectionSlotId: true },
       });
       if (!current) throw new Error("ORDER_NOT_FOUND");
+      if (current.status === "EXPIRED") throw new Error("ORDER_EXPIRED");
+      if (status.data === "FULFILLED" && current.paymentStatus !== "PAID") throw new Error("PAYMENT_REQUIRED");
       if (current.status === status.data) return;
 
       if (current.status === "CANCELLED" && status.data !== "CANCELLED" && current.collectionSlotId) {
@@ -155,6 +157,12 @@ export async function updateOrderStatusAction(fd: FormData) {
     if (error instanceof Error && error.message === "ORDER_NOT_FOUND") {
       redirect("/admin/orders?error=missing");
     }
+    if (error instanceof Error && error.message === "ORDER_EXPIRED") {
+      redirect("/admin/orders?error=expired");
+    }
+    if (error instanceof Error && error.message === "PAYMENT_REQUIRED") {
+      redirect("/admin/orders?error=payment");
+    }
     if (error instanceof Error && error.message === "ORDER_CHANGED") {
       redirect("/admin/orders?error=conflict");
     }
@@ -169,6 +177,29 @@ export async function updateOrderStatusAction(fd: FormData) {
   redirect(`/admin/orders?${query}`);
 }
 
+
+export async function markOrderPaidAction(fd: FormData) {
+  await requireAdmin();
+  const id = String(fd.get("id") || "");
+  const returnStatus = z.enum(["ALL", "PENDING_REVIEW", "CONFIRMED", "FULFILLED", "CANCELLED", "EXPIRED"]).safeParse(fd.get("returnStatus"));
+  if (!id || !returnStatus.success) throw new Error("Invalid payment update.");
+
+  const changed = await prisma.order.updateMany({
+    where: {
+      id,
+      paymentStatus: "UNPAID",
+      status: { in: ["PENDING_REVIEW", "CONFIRMED"] },
+    },
+    data: { paymentStatus: "PAID" },
+  });
+  if (changed.count !== 1) {
+    redirect(`/admin/orders?error=payment-conflict${returnStatus.data === "ALL" ? "" : `&status=${returnStatus.data}`}`);
+  }
+  revalidatePath("/admin");
+  revalidatePath("/admin/orders");
+  const query = returnStatus.data === "ALL" ? "paid=1" : `status=${returnStatus.data}&paid=1`;
+  redirect(`/admin/orders?${query}`);
+}
 
 const collectionSlotSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date."),
