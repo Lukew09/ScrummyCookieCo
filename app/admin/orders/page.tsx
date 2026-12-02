@@ -40,6 +40,7 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
         {params.error === "save" && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-900">The order status could not be saved. Please try again.</p>}
         {params.error === "payment" && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-900">Record payment as received before marking an order as fulfilled.</p>}
         {params.error === "payment-conflict" && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-900">Payment could not be recorded. The order may already be paid, cancelled or expired.</p>}
+        {params.error === "refund" && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-900">This order has been paid. Record a refund before cancelling it; refund handling is not yet available in this stage.</p>}
         {params.error === "expired" && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-900">This order has expired and cannot be reopened.</p>}
 
         <form method="get" className="mt-6 flex flex-wrap items-center gap-3">
