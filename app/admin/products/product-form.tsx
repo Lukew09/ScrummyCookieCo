@@ -22,7 +22,8 @@ const initialState: ProductFormState = {};
 
 export function ProductForm({ product }: { product?: ProductValues }) {
   const [state, formAction, isPending] = useActionState(saveProductAction, initialState);
-  const editing = Boolean(product?.id);\n  const formKey = product?.id || "new";
+  const editing = Boolean(product?.id);
+  const formKey = product?.id || "new";\n  const formKey = product?.id || "new";
 
   function errorFor(field: string) {
     const message = state.fieldErrors?.[field]?.[0];
