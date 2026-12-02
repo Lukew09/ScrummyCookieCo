@@ -1,4 +1,77 @@
-import {redirect} from "next/navigation";import {saveProductAction,setProductVisibilityAction} from "@/app/admin/actions";import {getAdmin} from "@/lib/auth";import {prisma} from "@/lib/prisma";
-export const dynamic="force-dynamic";
-export default async function AdminProductsPage(){if(!(await getAdmin()))redirect("/admin/login");const products=await prisma.product.findMany({orderBy:[{isArchived:"asc"},{name:"asc"}]});return <main className="site-shell min-h-screen px-5 py-10 sm:px-8 lg:px-12"><div className="mx-auto max-w-7xl"><a href="/admin" className="text-xs font-bold underline">← Dashboard</a><p className="eyebrow mt-8">Catalogue management</p><h1 className="display-heading mt-2 text-5xl">Products</h1><section className="mt-8 rounded-3xl border border-[var(--line)] bg-[var(--paper)] p-6"><h2 className="font-serif text-2xl">Add a product</h2><form action={saveProductAction} className="mt-5 grid gap-3 sm:grid-cols-2">{field("Product name","name")}{field("URL slug","slug")}{field("Short description","shortDescription")}{field("Image alt text","imageAlt")}{field("Image class","imageClass","cookie-photo-one")}<div><label className="eyebrow mb-2 block">Category</label><select name="category" className="w-full rounded-xl border p-3 text-sm"><option>Signature</option><option>Indulgent</option><option>Seasonal</option></select></div>{field("Price (pence, optional)","pricePence","", "number")}<label className="flex items-center gap-2 text-sm"><input type="checkbox" name="featured"/> Featured</label><div className="sm:col-span-2"><label className="eyebrow mb-2 block">Description</label><textarea required minLength={10} maxLength={3000} name="description" rows={3} className="w-full rounded-xl border p-3 text-sm"/></div><div><label className="eyebrow mb-2 block">Ingredients (owner supplied)</label><textarea name="ingredients" rows={3} className="w-full rounded-xl border p-3 text-sm"/></div><div><label className="eyebrow mb-2 block">Allergen information (owner supplied)</label><textarea name="allergenInfo" rows={3} className="w-full rounded-xl border p-3 text-sm"/></div><button className="rounded-full bg-[var(--chocolate)] px-5 py-3 text-xs font-bold text-white sm:col-span-2">Create product</button></form></section><section className="mt-10"><h2 className="font-serif text-2xl">Existing products</h2><div className="mt-4 space-y-3">{products.map(p=><article key={p.id} className="rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-5"><div className="flex flex-wrap justify-between gap-3"><div><h3 className="font-serif text-xl">{p.name}</h3><p className="text-xs text-[var(--chocolate-soft)]">{p.slug} · {p.isArchived?"Archived":p.isPublished?"Published":"Unpublished"}</p></div><form action={setProductVisibilityAction} className="flex flex-wrap gap-2"><input type="hidden" name="id" value={p.id}/>{!p.isPublished&&!p.isArchived&&<button name="action" value="publish" className="text-xs underline">Publish</button>}{p.isPublished&&<button name="action" value="unpublish" className="text-xs underline">Unpublish</button>}{!p.isArchived&&<button name="action" value="archive" className="text-xs underline">Archive</button>}{p.isArchived&&<button name="action" value="restore" className="text-xs underline">Restore</button>}</form></div><form action={saveProductAction} className="mt-4 grid gap-3 border-t pt-4 sm:grid-cols-2"><input type="hidden" name="id" value={p.id}/>{field("Name","name",p.name)}{field("Slug","slug",p.slug)}{field("Short description","shortDescription",p.shortDescription)}{field("Image alt","imageAlt",p.imageAlt)}{field("Image class","imageClass",p.imageClass)}{field("Price in pence","pricePence",p.pricePence?.toString()||"","number")}<div><label className="eyebrow mb-2 block">Category</label><select name="category" defaultValue={p.category} className="w-full rounded-xl border p-3 text-sm"><option>Signature</option><option>Indulgent</option><option>Seasonal</option></select></div><label className="flex items-center gap-2 text-sm"><input type="checkbox" name="featured" defaultChecked={p.featured}/> Featured</label><div className="sm:col-span-2"><label className="eyebrow mb-2 block">Description</label><textarea name="description" defaultValue={p.description} required minLength={10} maxLength={3000} rows={3} className="w-full rounded-xl border p-3 text-sm"/></div><div><label className="eyebrow mb-2 block">Ingredients</label><textarea name="ingredients" defaultValue={p.ingredients||""} rows={2} className="w-full rounded-xl border p-3 text-sm"/></div><div><label className="eyebrow mb-2 block">Allergen information</label><textarea name="allergenInfo" defaultValue={p.allergenInfo||""} rows={2} className="w-full rounded-xl border p-3 text-sm"/></div><button className="rounded-full border px-4 py-2 text-xs font-bold sm:col-span-2">Save changes</button></form></article>)}</div></section></div></main>;}
-function field(label:string,name:string,value="",type="text"){return <div><label className="eyebrow mb-2 block">{label}</label><input name={name} type={type} defaultValue={value} required={["name","slug","shortDescription","imageAlt"].includes(name)} className="w-full rounded-xl border p-3 text-sm"/></div>;}
+import { redirect } from "next/navigation";
+import { setProductVisibilityAction } from "@/app/admin/actions";
+import { getAdmin } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { ProductForm } from "./product-form";
+
+type Props = { searchParams: Promise<{ saved?: string }> };
+
+export const dynamic = "force-dynamic";
+
+export default async function AdminProductsPage({ searchParams }: Props) {
+  if (!(await getAdmin())) redirect("/admin/login");
+
+  const [{ saved }, products] = await Promise.all([
+    searchParams,
+    prisma.product.findMany({ orderBy: [{ isArchived: "asc" }, { name: "asc" }] }),
+  ]);
+
+  return (
+    <main className="site-shell min-h-screen px-5 py-10 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-7xl">
+        <a href="/admin" className="text-xs font-bold underline">← Dashboard</a>
+        <p className="eyebrow mt-8">Catalogue management</p>
+        <h1 className="display-heading mt-2 text-5xl">Products</h1>
+        {saved === "1" && <p className="mt-5 rounded-xl border border-green-300 bg-green-50 p-3 text-sm text-green-900" role="status">Product saved successfully.</p>}
+
+        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-[var(--paper)] p-6">
+          <h2 className="font-serif text-2xl">Add a product</h2>
+          <ProductForm />
+        </section>
+
+        <section className="mt-10">
+          <h2 className="font-serif text-2xl">Existing products</h2>
+          {products.length === 0 ? (
+            <p className="mt-4 rounded-2xl bg-[var(--paper)] p-6 text-sm">No products have been added yet.</p>
+          ) : (
+            <div className="mt-4 space-y-3">
+              {products.map((product) => (
+                <article key={product.id} className="rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-5">
+                  <div className="flex flex-wrap justify-between gap-3">
+                    <div>
+                      <h3 className="font-serif text-xl">{product.name}</h3>
+                      <p className="text-xs text-[var(--chocolate-soft)]">{product.slug} · {product.isArchived ? "Archived" : product.isPublished ? "Published" : "Unpublished"}</p>
+                    </div>
+                    <form action={setProductVisibilityAction} className="flex flex-wrap gap-2">
+                      <input type="hidden" name="id" value={product.id} />
+                      {!product.isPublished && !product.isArchived && <button name="action" value="publish" className="text-xs underline">Publish</button>}
+                      {product.isPublished && <button name="action" value="unpublish" className="text-xs underline">Unpublish</button>}
+                      {!product.isArchived && <button name="action" value="archive" className="text-xs underline">Archive</button>}
+                      {product.isArchived && <button name="action" value="restore" className="text-xs underline">Restore</button>}
+                    </form>
+                  </div>
+                  <div className="mt-4 border-t pt-4">
+                    <ProductForm product={{
+                      id: product.id,
+                      name: product.name,
+                      slug: product.slug,
+                      shortDescription: product.shortDescription,
+                      description: product.description,
+                      category: product.category,
+                      imageClass: product.imageClass,
+                      imageAlt: product.imageAlt,
+                      featured: product.featured,
+                      pricePence: product.pricePence,
+                      ingredients: product.ingredients,
+                      allergenInfo: product.allergenInfo,
+                    }} />
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}
