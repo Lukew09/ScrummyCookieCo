@@ -4,6 +4,7 @@ import { MAX_CART_ITEMS, MAX_ITEM_QUANTITY } from "@/lib/cart";
 import { prisma } from "@/lib/prisma";
 import { ukTodayStart } from "@/lib/collection";
 import { getStripe } from "@/lib/stripe";
+import { calculateOrderTotal } from "@/lib/payment";
 
 type RequestBody = {
   items?: unknown;
@@ -79,12 +80,11 @@ export async function POST(request: Request) {
         where: { slug: { in: requested.map((item) => item.slug) }, isPublished: true, isArchived: false },
       });
       if (products.length !== requested.length) throw new Error("PRODUCT_UNAVAILABLE");
-      if (products.some((product) => !Number.isInteger(product.pricePence) || (product.pricePence ?? 0) < 1)) {
-        throw new Error("PRODUCT_PRICE_UNAVAILABLE");
-      }
       const bySlug = new Map(products.map((product) => [product.slug, product]));
-      const totalPence = requested.reduce((total, item) => total + (bySlug.get(item.slug)!.pricePence! * item.quantity), 0);
-      if (!Number.isSafeInteger(totalPence) || totalPence < 1) throw new Error("ORDER_TOTAL_INVALID");
+      const totalPence = calculateOrderTotal(requested.map((item) => ({
+        quantity: item.quantity,
+        unitPricePence: bySlug.get(item.slug)?.pricePence ?? null,
+      })));
 
       const created = await tx.order.create({
         data: {
@@ -134,6 +134,7 @@ export async function POST(request: Request) {
       cancel_url: `${origin}/checkout/cancel?order_id=${encodeURIComponent(order.id)}`,
     });
     stripeSessionId = session.id;
+    if (!session.url) throw new Error("STRIPE_SESSION_URL_MISSING");
     await prisma.order.update({ where: { id: order.id }, data: { stripeSessionId: session.id } });
     return NextResponse.json({ checkoutUrl: session.url });
   } catch (error) {
