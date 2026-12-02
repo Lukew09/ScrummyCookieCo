@@ -1,4 +1,4 @@
-import { parseUkLocalDateTime } from "@/lib/collection";
+import { parseUkLocalDateTime } from "./collection";
 
 export type OrderPaymentState = {
   status: string;
