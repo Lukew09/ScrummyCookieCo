@@ -1,59 +1,80 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fredoka:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 :root {
-  --cream: #fbf7ef;
-  --cream-deep: #f2e9dc;
-  --paper: #fffdf9;
-  --chocolate: #38251e;
-  --chocolate-soft: #62483c;
-  --caramel: #b77a45;
-  --caramel-light: #e7c9a6;
-  --sage: #68715a;
-  --line: rgba(56, 37, 30, 0.14);
-  --shadow: 0 22px 70px rgba(56, 37, 30, 0.12);
+  --blush-pink: #F8E9E7;
+  --scrummy-navy: #20245C;
+  --vanilla-cream: #FFF9F2;
+  --dusty-pink: #D98F96;
+  --biscuit: #C58B55;
+  --chocolate: #6B4936;
+  --oat-beige: #E8CFAE;
+
+  /* Backwards-compatible tokens used throughout the existing application. */
+  --cream: var(--vanilla-cream);
+  --cream-deep: var(--blush-pink);
+  --paper: #FFFCF8;
+  --chocolate: var(--scrummy-navy);
+  --chocolate-soft: #555879;
+  --caramel: var(--biscuit);
+  --caramel-light: var(--dusty-pink);
+  --sage: var(--oat-beige);
+  --line: rgba(32, 36, 92, 0.14);
+  --shadow: 0 18px 55px rgba(32, 36, 92, 0.11);
+  --font-heading: "Fredoka", "Trebuchet MS", sans-serif;
+  --font-body: "Poppins", Arial, sans-serif;
+  --font-script: "Caveat", cursive;
 }
 
 @theme inline {
   --color-cream: var(--cream);
   --color-chocolate: var(--chocolate);
   --color-caramel: var(--caramel);
-  --font-sans: Arial, Helvetica, sans-serif;
-  --font-display: Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
 }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--cream);
-  color: var(--chocolate);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--vanilla-cream);
+  color: var(--scrummy-navy);
+  font-family: var(--font-body);
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; text-decoration: none; }
 button, a { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, a:focus-visible {
-  outline: 3px solid var(--caramel);
-  outline-offset: 4px;
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--dusty-pink);
+  outline-offset: 3px;
 }
-::selection { background: var(--caramel-light); color: var(--chocolate); }
-.site-shell { overflow: hidden; }
+input, select, textarea { accent-color: var(--scrummy-navy); }
+::selection { background: var(--dusty-pink); color: var(--scrummy-navy); }
+.site-shell { min-height: 100vh; overflow: hidden; background: var(--vanilla-cream); }
 .eyebrow {
-  color: var(--caramel);
-  font-size: 0.68rem;
+  color: var(--biscuit);
+  font-family: var(--font-heading);
+  font-size: .72rem;
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: .17em;
   text-transform: uppercase;
 }
 .display-heading {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 400;
-  letter-spacing: -0.055em;
-  line-height: 0.98;
+  color: var(--scrummy-navy);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -.045em;
+  line-height: 1.02;
 }
+.font-serif { font-family: var(--font-heading) !important; }
+.font-bold { font-weight: 700; }
 .hero-photo {
   background-image:
-    linear-gradient(180deg, rgba(33, 20, 14, 0.02) 35%, rgba(33, 20, 14, 0.34) 100%),
+    linear-gradient(180deg, rgba(32, 36, 92, .02) 35%, rgba(32, 36, 92, .32) 100%),
     url("https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=1800&q=88");
   background-position: center;
   background-size: cover;
@@ -64,9 +85,49 @@ button:focus-visible, a:focus-visible {
 .photo-placeholder {
   background-position: center;
   background-size: cover;
-  background-color: var(--cream-deep);
+  background-color: var(--blush-pink);
 }
+
+/* Shared buttons and form controls */
+button, [type="submit"], .button-primary {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+button:not(:disabled):active, .button-primary:active { transform: translateY(1px); }
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+  border-color: rgba(32, 36, 92, .2);
+  border-radius: 12px;
+  background-color: #fffdfa;
+  color: var(--scrummy-navy);
+  font-family: var(--font-body);
+}
+input::placeholder, textarea::placeholder { color: #8586a0; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--scrummy-navy); }
+table { border-color: var(--line); }
+thead { color: var(--scrummy-navy); }
+hr { border-color: var(--line); }
+
+/* Brand motifs */
+.gingham-surface {
+  background-color: var(--blush-pink);
+  background-image: linear-gradient(45deg, rgba(217,143,150,.18) 25%, transparent 25%, transparent 75%, rgba(217,143,150,.18) 75%), linear-gradient(45deg, rgba(217,143,150,.18) 25%, transparent 25%, transparent 75%, rgba(217,143,150,.18) 75%);
+  background-position: 0 0, 9px 9px;
+  background-size: 18px 18px;
+}
+.brand-heart { color: var(--dusty-pink); }
+.brand-script { font-family: var(--font-script); font-weight: 600; }
+.brand-card {
+  border: 1px solid rgba(32,36,92,.11);
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: 0 8px 28px rgba(32,36,92,.045);
+}
+.brand-rule { height: 1px; background: linear-gradient(90deg, transparent, var(--dusty-pink), transparent); }
+
 @media (prefers-reduced-motion: no-preference) {
   .lift-on-hover { transition: transform 220ms ease, box-shadow 220ms ease; }
   .lift-on-hover:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
