@@ -45,22 +45,23 @@ export async function POST(request: Request) {
         const order = orderId ? await tx.order.findUnique({ where: { id: orderId }, select: { id: true, paymentStatus: true, collectionSlotId: true, customerEmail: true } }) : null;
         if (order) {
           if (isSuccessfulCheckoutEvent(event.type, object.payment_status)) {
-            await tx.order.update({
-              where: { id: order.id },
+            const markedPaid = await tx.order.updateMany({
+              where: { id: order.id, paymentStatus: { in: ["PENDING", "FAILED"] } },
               data: {
                 paymentStatus: "PAID",
-                status: "PENDING_REVIEW",
                 paidAt: new Date(),
                 stripePaymentIntentId: typeof object.payment_intent === "string" ? object.payment_intent : null,
               },
             });
-            await tx.emailOutbox.createMany({
-              data: [
-                { orderId: order.id, type: "CUSTOMER_CONFIRMATION", recipient: object.customer_details?.email ?? order.customerEmail },
-                { orderId: order.id, type: "BUSINESS_NOTIFICATION", recipient: process.env.BUSINESS_NOTIFICATION_EMAIL ?? "" },
-              ].filter((entry) => entry.recipient.length > 0),
-              skipDuplicates: true,
-            });
+            if (markedPaid.count === 1) {
+              await tx.emailOutbox.createMany({
+                data: [
+                  { orderId: order.id, type: "CUSTOMER_CONFIRMATION", recipient: object.customer_details?.email ?? order.customerEmail },
+                  { orderId: order.id, type: "BUSINESS_NOTIFICATION", recipient: process.env.BUSINESS_NOTIFICATION_EMAIL ?? "" },
+                ].filter((entry) => entry.recipient.length > 0),
+                skipDuplicates: true,
+              });
+            }
           } else if (shouldReleaseExpiredCheckout(event.type, order.paymentStatus)) {
             await tx.order.update({ where: { id: order.id }, data: { paymentStatus: "EXPIRED", status: "CANCELLED" } });
             if (order.collectionSlotId) {
