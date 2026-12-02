@@ -17,6 +17,29 @@ enum OrderStatus {
   CONFIRMED
   FULFILLED
   CANCELLED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  REFUNDED
+}
+
+enum CollectionPaymentMethod {
+  CASH
+  CARD
+}
+
+enum EmailOutboxStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum EmailOutboxType {
+  CUSTOMER_CONFIRMATION
+  BUSINESS_NOTIFICATION
 }
 
 model AdminUser {
@@ -81,6 +104,7 @@ model Order {
   collectionSlotId String?
   collectionSlot  CollectionSlot? @relation(fields: [collectionSlotId], references: [id], onDelete: SetNull)
   items           OrderItem[]
+  emailOutbox     EmailOutbox[]
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
@@ -100,4 +124,22 @@ model OrderItem {
   product         Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
 
   @@index([orderId])
+}
+
+
+model EmailOutbox {
+  id          String            @id @default(cuid())
+  orderId     String
+  type        EmailOutboxType
+  recipient   String
+  status      EmailOutboxStatus @default(PENDING)
+  attempts    Int               @default(0)
+  lastError   String?           @db.Text
+  sentAt      DateTime?
+  order       Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@unique([orderId, type])
+  @@index([status, createdAt])
 }
