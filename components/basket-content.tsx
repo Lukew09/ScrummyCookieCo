@@ -5,6 +5,8 @@ import { useMemo } from "react";
 import { useCart } from "@/components/cart-provider";
 import type { CookieProduct } from "@/lib/products";
 
+const gbp = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
+
 export function BasketContent({ products }: { products: CookieProduct[] }) {
   const { items, hydrated, setQuantity, removeItem } = useCart();
   const productMap = useMemo(() => new Map(products.map((product) => [product.slug, product])), [products]);
@@ -12,6 +14,10 @@ export function BasketContent({ products }: { products: CookieProduct[] }) {
     const product = productMap.get(item.slug);
     return product ? [{ ...item, product }] : [];
   });
+  const pricedItems = validItems.filter((item) => typeof item.product.pricePence === "number");
+  const allPricesKnown = pricedItems.length === validItems.length;
+  const pricedSubtotalPence = pricedItems.reduce((sum, item) => sum + item.product.pricePence! * item.quantity, 0);
+  const itemCount = validItems.reduce((sum, item) => sum + item.quantity, 0);
 
   if (!hydrated) return <p className="py-12 text-sm text-[var(--chocolate-soft)]">Loading your basket…</p>;
 
@@ -34,7 +40,9 @@ export function BasketContent({ products }: { products: CookieProduct[] }) {
             <div className="min-w-0 flex-1">
               <p className="eyebrow !text-[0.56rem]">{product.category}</p>
               <h2 className="mt-1 font-serif text-xl">{product.name}</h2>
-              <p className="mt-1 text-xs text-[var(--chocolate-soft)]">Price to be confirmed</p>
+              <p className="mt-1 text-xs text-[var(--chocolate-soft)]">
+                {typeof product.pricePence === "number" ? `${gbp.format(product.pricePence / 100)} each · ${gbp.format((product.pricePence * quantity) / 100)}` : "Price to be confirmed"}
+              </p>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="inline-flex items-center rounded-full border border-[var(--line)] p-1">
                   <button aria-label={`Decrease ${product.name} quantity`} className="h-8 w-8 rounded-full hover:bg-[var(--cream-deep)] disabled:opacity-40" disabled={quantity <= 1} onClick={() => setQuantity(product.slug, quantity - 1)} type="button">−</button>
@@ -50,9 +58,10 @@ export function BasketContent({ products }: { products: CookieProduct[] }) {
       <aside className="h-fit rounded-3xl bg-[var(--cream-deep)] p-6 sm:p-8">
         <p className="eyebrow">Basket summary</p>
         <h2 className="mt-2 font-serif text-3xl">Your selection</h2>
-        <div className="mt-6 flex justify-between border-b border-[var(--line)] pb-4 text-sm"><span>Items</span><strong>{validItems.reduce((sum, item) => sum + item.quantity, 0)}</strong></div>
-        <div className="flex justify-between py-4 text-sm"><span>Estimated total</span><strong>To be confirmed</strong></div>
-        <p className="text-xs leading-5 text-[var(--chocolate-soft)]">Prices have not yet been provided, so a payable total cannot be calculated. This demo basket cannot place a real order or take payment.</p>
+        <div className="mt-6 flex justify-between border-b border-[var(--line)] pb-4 text-sm"><span>Items</span><strong>{itemCount}</strong></div>
+        <div className="flex justify-between py-4 text-sm"><span>{allPricesKnown ? "Estimated total" : "Priced items subtotal"}</span><strong>{gbp.format(pricedSubtotalPence / 100)}</strong></div>
+        {!allPricesKnown && <p className="text-xs leading-5 text-[var(--chocolate-soft)]">One or more products still need a confirmed price. The amount shown excludes those products.</p>}
+        <p className="mt-3 text-xs leading-5 text-[var(--chocolate-soft)]">This is an estimate for demonstration purposes. The basket cannot place a real order or take payment.</p>
         <Link className="mt-6 inline-flex w-full justify-center rounded-full bg-[var(--chocolate)] px-6 py-4 text-[0.68rem] font-bold uppercase tracking-wider text-white transition-colors hover:bg-[var(--caramel)]" href="/checkout">Continue to demo checkout</Link>
       </aside>
     </div>
