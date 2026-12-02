@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useCart } from "@/components/cart-provider";
-import { products } from "@/lib/products";
+import type { CookieProduct } from "@/lib/products";
 
-export function BasketContent() {
+export function BasketContent({ products }: { products: CookieProduct[] }) {
   const { items, hydrated, setQuantity, removeItem } = useCart();
-  const productMap = useMemo(() => new Map(products.map((product) => [product.slug, product])), []);
+  const productMap = useMemo(() => new Map(products.map((product) => [product.slug, product])), [products]);
   const validItems = items.flatMap((item) => {
     const product = productMap.get(item.slug);
     return product ? [{ ...item, product }] : [];
