@@ -11,9 +11,9 @@ export function SiteFooter() {
         <div>
           <p className="eyebrow !text-[var(--caramel-light)]">Find your way</p>
           <div className="mt-5 flex flex-col gap-3 text-sm text-white/75">
-            <a className="hover:text-white" href="#cookies">The cookies</a>
-            <a className="hover:text-white" href="#story">Our story</a>
-            <a className="hover:text-white" href="#ordering">Ordering information</a>
+            <Link className="hover:text-white" href="/shop">Shop cookies</Link>
+            <Link className="hover:text-white" href="/#story">Our story</Link>
+            <Link className="hover:text-white" href="/#ordering">Ordering information</Link>
           </div>
         </div>
         <div>
