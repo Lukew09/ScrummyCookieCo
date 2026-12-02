@@ -4,11 +4,11 @@ A premium, modern storefront for a UK artisan cookie business, built incremental
 
 ## Current progress
 
-**Stage 4 — Database, admin authentication and management (implementation started).**
+**Stage 5 — Collection scheduling and capacity controls (implementation in progress).** Stage 4 has been tested by the owner and is retained as the base for this branch.
 
-Stages 1–3 are retained. Stage 4 adds PostgreSQL/Prisma, a database-backed product catalogue, administrator sign-in, protected product management and order review. Checkout submissions can be saved as clearly marked demo records when a database is configured; they are not accepted orders and no payment or collection is arranged.
+Stages 1–4 are retained. Stage 5 adds admin-managed collection slots, capacity limits, optional order cut-offs, customer slot selection and server-side capacity reservation for saved demo submissions. These submissions are still not accepted orders and no payment or collection is arranged.
 
-**Not live commerce:** prices, ingredients, allergen statements and collection arrangements require owner approval. There is no payment processing, collection scheduling or customer email.
+**Not live commerce:** prices, ingredients, allergen statements and collection arrangements require owner approval. Stage 5 collection scheduling is a configurable demo workflow; there is no payment processing or customer email.
 
 ## Requirements
 
@@ -48,7 +48,9 @@ Without a database URL, the public storefront retains its demo catalogue in deve
 - Owner-managed product descriptions, price in pence, ingredients and allergen information.
 - bcrypt password verification and eight-hour signed HTTP-only admin sessions.
 - Server-side admin checks for dashboard pages and mutations.
-- Review of demo checkout submissions and order-status updates.
+- Review of demo checkout submissions, selected collection slots and order-status updates.
+- Admin collection-slot management with date, time window, optional order cut-off, capacity and active/closed controls.
+- Customer-facing collection availability and server-side capacity checks when saving a demo submission.
 - Product prices remain optional; no business facts or allergen claims are invented.
 
 The seed command updates the configured owner password when run. Do not run it casually against a production database. Complete a security review before public launch.
@@ -58,8 +60,8 @@ The seed command updates the configured owner password when run. Do not run it c
 1. Project foundation, design system and homepage.
 2. Product catalogue and detail pages.
 3. Basket and server-side validation.
-4. Database, admin authentication and product/order management — underway on `stage-4-database-admin`.
-5. Collection scheduling and capacity.
+4. Database, admin authentication and product/order management — tested on `stage-4-database-admin`.
+5. Collection scheduling and capacity — underway on `stage-5-collection-scheduling`.
 6. Stripe Checkout, verified webhooks and transactional emails.
 7. FAQ/content management and grounded AI chatbot.
 8. Legal placeholders, accessibility, tests and deployment readiness.
