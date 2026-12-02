@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { parseUkLocalDateTime, ukTodayStart } from "@/lib/collection";
 import { clearAdminSession, createAdminSession, requireAdmin } from "@/lib/auth";
 import { canFulfilOrder, canRecordCollectionPayment } from "@/lib/order-policy";
+import { dispatchOrderEmails } from "@/lib/email";
 
 const loginSchema = z.object({
   email: z.string().email().max(254),
@@ -182,6 +183,16 @@ export async function updateOrderStatusAction(fd: FormData) {
   redirect(`/admin/orders?${query}`);
 }
 
+
+
+export async function retryOrderEmailsAction(fd: FormData) {
+  await requireAdmin();
+  const id = String(fd.get("id") || "");
+  if (!id) throw new Error("Invalid order email retry.");
+  await dispatchOrderEmails(id);
+  revalidatePath("/admin/orders");
+  redirect("/admin/orders?emails=checked");
+}
 
 export async function markOrderPaidAction(fd: FormData) {
   await requireAdmin();
