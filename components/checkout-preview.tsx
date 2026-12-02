@@ -112,7 +112,7 @@ export function CheckoutPreview() {
       <aside className="h-fit rounded-3xl bg-[var(--cream-deep)] p-6 sm:p-8">
         <p className="eyebrow">Secure checkout</p><h2 className="mt-2 font-serif text-3xl">A few things to know</h2>
         <ul className="mt-5 space-y-3 text-sm leading-6 text-[var(--chocolate-soft)]">
-          <li>• Configured product prices are shown in your basket for demonstration purposes; products without a confirmed price are flagged separately.</li>
+          <li>• The final payment total is calculated from current published product prices on the server. Products without a confirmed price cannot be purchased.</li>
           <li>• Collection dates and time windows are subject to the capacity configured by the business.</li>
           <li>• A collection slot is reserved while your secure payment session is active. Uncompleted sessions release their reservation when Stripe expires them.</li>
           <li>• Ingredient and allergen details must be approved by the business owner.</li>
