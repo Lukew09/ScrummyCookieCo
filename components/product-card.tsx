@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AddToBasketButton } from "@/components/add-to-basket-button";
 import type { CookieProduct } from "@/lib/products";
 
 export function ProductCard({ product }: { product: CookieProduct }) {
@@ -11,14 +12,11 @@ export function ProductCard({ product }: { product: CookieProduct }) {
           <span className="absolute bottom-4 right-4 rounded-full bg-[var(--chocolate)] px-4 py-2 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-white">View details ↗</span>
         </div>
         <div className="flex items-start justify-between gap-4 pt-5">
-          <div>
-            <p className="eyebrow !text-[0.58rem]">{product.category}</p>
-            <h3 className="mt-2 font-serif text-2xl tracking-[-0.04em]">{product.name}</h3>
-            <p className="mt-2 max-w-[17rem] text-xs leading-5 text-[var(--chocolate-soft)]">{product.shortDescription}</p>
-          </div>
+          <div><p className="eyebrow !text-[0.58rem]">{product.category}</p><h3 className="mt-2 font-serif text-2xl tracking-[-0.04em]">{product.name}</h3><p className="mt-2 max-w-[17rem] text-xs leading-5 text-[var(--chocolate-soft)]">{product.shortDescription}</p></div>
           <span className="shrink-0 pt-1 text-right text-[0.7rem] font-semibold text-[var(--chocolate-soft)]">Price TBC</span>
         </div>
       </Link>
+      <div className="mt-4"><AddToBasketButton slug={product.slug} /></div>
     </article>
   );
 }
