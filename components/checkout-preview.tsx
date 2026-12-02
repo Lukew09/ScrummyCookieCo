@@ -4,36 +4,27 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/cart-provider";
 
-type CollectionSlot = {
-  id: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  remaining: number;
-};
+type CollectionSlot = { id: string; date: string; startTime: string; endTime: string; remaining: number };
 type AvailabilityResponse = { slots?: CollectionSlot[]; schedulingConfigured?: boolean; message?: string };
-type PreviewResponse = { message?: string; itemCount?: number };
+type OrderResponse = { message?: string; itemCount?: number; orderCreated?: boolean; orderNumber?: string };
 
 function formatDate(value: string) {
-  return new Date(`${value}T12:00:00`).toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
+  return new Date(`${value}T12:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
 }
 
 export function CheckoutPreview() {
-  const { items, hydrated } = useCart();
+  const { items, hydrated, clearCart } = useCart();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [comments, setComments] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<"CARD" | "CASH">("CARD");
   const [slots, setSlots] = useState<CollectionSlot[]>([]);
   const [schedulingConfigured, setSchedulingConfigured] = useState(false);
   const [selectedSlotId, setSelectedSlotId] = useState("");
   const [availabilityMessage, setAvailabilityMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
+  const [confirmedOrderNumber, setConfirmedOrderNumber] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -41,51 +32,48 @@ export function CheckoutPreview() {
       .then(async (response) => {
         const data = (await response.json()) as AvailabilityResponse;
         if (!response.ok) throw new Error(data.message ?? "Collection availability could not be loaded.");
-        if (active) {
-          setSlots(data.slots ?? []);
-          setSchedulingConfigured(data.schedulingConfigured === true);
-        }
+        if (active) { setSlots(data.slots ?? []); setSchedulingConfigured(data.schedulingConfigured === true); }
       })
-      .catch(() => {
-        if (active) setAvailabilityMessage("Collection availability could not be loaded. Please refresh before continuing.");
-      });
-    return () => {
-      active = false;
-    };
+      .catch(() => { if (active) setAvailabilityMessage("Collection availability could not be loaded. Please refresh before continuing."); });
+    return () => { active = false; };
   }, []);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setResult("");
-    if (schedulingConfigured && !selectedSlotId) {
-      setResult("Please choose an available collection date and time.");
-      return;
-    }
+    if (!selectedSlotId) { setResult("Please choose an available collection date and time."); return; }
     setBusy(true);
     try {
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items,
-          collectionSlotId: selectedSlotId || undefined,
-          customer: { name, email, comments },
-        }),
+        body: JSON.stringify({ items, collectionSlotId: selectedSlotId, paymentMethod, customer: { name, email, comments } }),
       });
-      const data = (await response.json()) as PreviewResponse;
-      setResult(data.message ?? (response.ok ? "Preview generated." : "Unable to validate this basket."));
-      if (response.ok && selectedSlotId && data.itemCount) {
-        setSlots((current) => current.map((slot) => slot.id === selectedSlotId ? { ...slot, remaining: Math.max(0, slot.remaining - 1) } : slot).filter((slot) => slot.remaining > 0));
-        setSelectedSlotId("");
+      const data = (await response.json()) as OrderResponse;
+      if (!response.ok || !data.orderCreated || !data.orderNumber) {
+        setResult(data.message ?? "We couldn't place your order. Please try again.");
+        return;
       }
+      setConfirmedOrderNumber(data.orderNumber);
+      clearCart();
+      setSlots((current) => current.map((slot) => slot.id === selectedSlotId ? { ...slot, remaining: Math.max(0, slot.remaining - 1) } : slot).filter((slot) => slot.remaining > 0));
     } catch {
-      setResult("We couldn't reach the demo order validator. Please try again.");
+      setResult("We couldn't reach the order service. Please try again.");
     } finally {
       setBusy(false);
     }
   }
 
   if (!hydrated) return <p className="py-10 text-sm">Loading your basket…</p>;
+  if (confirmedOrderNumber) return (
+    <section className="brand-card mx-auto max-w-2xl p-8 text-center sm:p-12">
+      <span className="brand-script text-5xl text-[var(--dusty-pink)]">Thank you!</span>
+      <h2 className="display-heading mt-3 text-4xl">Your order is in.</h2>
+      <p className="mt-4 text-sm leading-7">Your order number is <strong>{confirmedOrderNumber}</strong>. We’ve sent your confirmation email if email delivery is configured. Your order is awaiting review.</p>
+      <p className="mt-5 rounded-2xl bg-[var(--blush-pink)] p-5 text-sm leading-6"><strong>Payment is upon collection.</strong><br/>You selected {paymentMethod === "CARD" ? "card" : "cash"} payment. Secure online payments are coming soon.</p>
+      <Link className="brand-button mt-7" href="/shop">Back to the cookie shop</Link>
+    </section>
+  );
   if (items.length === 0) return <div className="rounded-2xl bg-[var(--paper)] p-7"><p className="text-sm">Your basket is empty.</p><Link className="mt-4 inline-block text-sm font-bold underline" href="/shop">Browse cookies</Link></div>;
 
   return (
@@ -102,18 +90,25 @@ export function CheckoutPreview() {
           {slots.length === 0 && <p className="mt-2 text-sm text-[var(--chocolate-soft)]">There are currently no collection slots available. Please check back soon.</p>}
         </div>}
         {availabilityMessage && <p role="status" className="text-sm text-[var(--chocolate-soft)]">{availabilityMessage}</p>}
+        <fieldset className="rounded-2xl border border-[var(--line)] p-4">
+          <legend className="eyebrow px-2">Payment upon collection</legend>
+          <p className="mb-3 text-sm leading-6">Secure online payments are coming soon. For now, please choose how you would like to pay when collecting your order.</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 ${paymentMethod === "CARD" ? "border-[var(--scrummy-navy)] bg-[var(--blush-pink)]" : "border-[var(--line)] bg-white"}`}><input checked={paymentMethod === "CARD"} name="payment-method" onChange={() => setPaymentMethod("CARD")} type="radio"/><span className="text-sm font-semibold">Card on collection</span></label>
+            <label className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 ${paymentMethod === "CASH" ? "border-[var(--scrummy-navy)] bg-[var(--blush-pink)]" : "border-[var(--line)] bg-white"}`}><input checked={paymentMethod === "CASH"} name="payment-method" onChange={() => setPaymentMethod("CASH")} type="radio"/><span className="text-sm font-semibold">Cash on collection</span></label>
+          </div>
+        </fieldset>
         <div><label className="eyebrow mb-2 block" htmlFor="order-comments">Special requests or comments (optional)</label><textarea className="w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-sm outline-none focus:border-[var(--caramel)]" id="order-comments" maxLength={1000} onChange={(event) => setComments(event.target.value)} rows={4} value={comments}/></div>
-        <button className="w-full rounded-full bg-[var(--chocolate)] px-6 py-4 text-[0.68rem] font-bold uppercase tracking-wider text-white transition-colors hover:bg-[var(--caramel)] disabled:cursor-not-allowed disabled:opacity-50" disabled={busy || (schedulingConfigured && slots.length === 0)} type="submit">{busy ? "Validating basket…" : "Validate demo order"}</button>
-        {result && <p aria-live="polite" className="rounded-xl bg-[var(--cream-deep)] p-4 text-sm leading-6 text-[var(--chocolate)]" role="status">{result}</p>}
+        <button className="w-full rounded-full bg-[var(--scrummy-navy)] px-6 py-4 text-[0.68rem] font-bold uppercase tracking-wider text-white transition-colors hover:bg-[var(--dusty-pink)] hover:text-[var(--scrummy-navy)] disabled:cursor-not-allowed disabled:opacity-50" disabled={busy || slots.length === 0 || !schedulingConfigured} type="submit">{busy ? "Placing your order…" : "Place order · Pay on collection"}</button>
+        {result && <p aria-live="polite" className="rounded-xl bg-[var(--cream-deep)] p-4 text-sm leading-6 text-[var(--chocolate)]" role="alert">{result}</p>}
       </form>
       <aside className="h-fit rounded-3xl bg-[var(--cream-deep)] p-6 sm:p-8">
-        <p className="eyebrow">Before you continue</p><h2 className="mt-2 font-serif text-3xl">A few things to know</h2>
+        <p className="eyebrow">A little note before you order</p><h2 className="mt-2 font-serif text-3xl">Payments, for now.</h2>
+        <p className="mt-4 text-sm leading-7 text-[var(--chocolate-soft)]">Secure online payments are coming soon. You can still place your order today and pay when you collect it, either by card or cash. Your chosen collection slot is reserved when your order is successfully placed.</p>
         <ul className="mt-5 space-y-3 text-sm leading-6 text-[var(--chocolate-soft)]">
-          <li>• Configured product prices are shown in your basket for demonstration purposes; products without a confirmed price are flagged separately.</li>
-          <li>• Collection dates and time windows are subject to the capacity configured by the business.</li>
-          <li>• A collection slot is reserved only when the demo submission is saved successfully.</li>
+          <li>• Product prices are calculated securely from the current catalogue. If a price is not yet configured, the total will be confirmed by the business.</li>
+          <li>• Collection dates and times depend on available capacity.</li>
           <li>• Ingredient and allergen details must be approved by the business owner.</li>
-          <li>• This is a demonstration only. A submission is not an accepted order and no payment or collection is arranged.</li>
         </ul>
         <Link className="mt-7 inline-block text-xs font-bold underline underline-offset-4" href="/basket">← Return to basket</Link>
       </aside>
