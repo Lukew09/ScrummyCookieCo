@@ -12,7 +12,7 @@ type CollectionSlot = {
   remaining: number;
 };
 type AvailabilityResponse = { slots?: CollectionSlot[]; schedulingConfigured?: boolean; message?: string };
-type PreviewResponse = { message?: string; itemCount?: number };
+type CheckoutResponse = { message?: string; checkoutUrl?: string };
 
 function formatDate(value: string) {
   return new Date(`${value}T12:00:00`).toLocaleDateString("en-GB", {
@@ -37,7 +37,7 @@ export function CheckoutPreview() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/orders", { cache: "no-store" })
+    fetch("/api/checkout", { cache: "no-store" })
       .then(async (response) => {
         const data = (await response.json()) as AvailabilityResponse;
         if (!response.ok) throw new Error(data.message ?? "Collection availability could not be loaded.");
@@ -57,8 +57,8 @@ export function CheckoutPreview() {
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setResult("");
-    if (schedulingConfigured && !selectedSlotId) {
-      setResult("Please choose an available collection date and time.");
+    if (!schedulingConfigured || !selectedSlotId) {
+      setResult("Online checkout is not available until collection slots have been configured. Please try again later.");
       return;
     }
     setBusy(true);
@@ -72,11 +72,13 @@ export function CheckoutPreview() {
           customer: { name, email, comments },
         }),
       });
-      const data = (await response.json()) as PreviewResponse;
-      setResult(data.message ?? (response.ok ? "Preview generated." : "Unable to validate this basket."));
-      if (response.ok && selectedSlotId && data.itemCount) {
-        setSlots((current) => current.map((slot) => slot.id === selectedSlotId ? { ...slot, remaining: Math.max(0, slot.remaining - 1) } : slot).filter((slot) => slot.remaining > 0));
-        setSelectedSlotId("");
+      const data = (await response.json()) as CheckoutResponse;
+      if (!response.ok) {
+        setResult(data.message ?? "Unable to start secure checkout.");
+      } else if (data.checkoutUrl) {
+        window.location.assign(data.checkoutUrl);
+      } else {
+        setResult("Secure checkout could not be started. Please try again.");
       }
     } catch {
       setResult("We couldn't reach the demo order validator. Please try again.");
@@ -101,19 +103,20 @@ export function CheckoutPreview() {
           </select>
           {slots.length === 0 && <p className="mt-2 text-sm text-[var(--chocolate-soft)]">There are currently no collection slots available. Please check back soon.</p>}
         </div>}
+        {!schedulingConfigured && <p role="status" className="text-sm text-[var(--chocolate-soft)]">Online checkout is not configured yet. Please check back soon.</p>}
         {availabilityMessage && <p role="status" className="text-sm text-[var(--chocolate-soft)]">{availabilityMessage}</p>}
         <div><label className="eyebrow mb-2 block" htmlFor="order-comments">Special requests or comments (optional)</label><textarea className="w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-sm outline-none focus:border-[var(--caramel)]" id="order-comments" maxLength={1000} onChange={(event) => setComments(event.target.value)} rows={4} value={comments}/></div>
-        <button className="w-full rounded-full bg-[var(--chocolate)] px-6 py-4 text-[0.68rem] font-bold uppercase tracking-wider text-white transition-colors hover:bg-[var(--caramel)] disabled:cursor-not-allowed disabled:opacity-50" disabled={busy || (schedulingConfigured && slots.length === 0)} type="submit">{busy ? "Validating basket…" : "Validate demo order"}</button>
+        <button className="w-full rounded-full bg-[var(--chocolate)] px-6 py-4 text-[0.68rem] font-bold uppercase tracking-wider text-white transition-colors hover:bg-[var(--caramel)] disabled:cursor-not-allowed disabled:opacity-50" disabled={busy || !schedulingConfigured || slots.length === 0} type="submit">{busy ? "Opening secure checkout…" : "Continue to secure payment"}</button>
         {result && <p aria-live="polite" className="rounded-xl bg-[var(--cream-deep)] p-4 text-sm leading-6 text-[var(--chocolate)]" role="status">{result}</p>}
       </form>
       <aside className="h-fit rounded-3xl bg-[var(--cream-deep)] p-6 sm:p-8">
-        <p className="eyebrow">Before you continue</p><h2 className="mt-2 font-serif text-3xl">A few things to know</h2>
+        <p className="eyebrow">Secure checkout</p><h2 className="mt-2 font-serif text-3xl">A few things to know</h2>
         <ul className="mt-5 space-y-3 text-sm leading-6 text-[var(--chocolate-soft)]">
           <li>• Configured product prices are shown in your basket for demonstration purposes; products without a confirmed price are flagged separately.</li>
           <li>• Collection dates and time windows are subject to the capacity configured by the business.</li>
-          <li>• A collection slot is reserved only when the demo submission is saved successfully.</li>
+          <li>• A collection slot is reserved while your secure payment session is active. Uncompleted sessions release their reservation when Stripe expires them.</li>
           <li>• Ingredient and allergen details must be approved by the business owner.</li>
-          <li>• This is a demonstration only. A submission is not an accepted order and no payment or collection is arranged.</li>
+          <li>• Your order is only marked as paid after Stripe confirms payment through its verified server webhook.</li>
         </ul>
         <Link className="mt-7 inline-block text-xs font-bold underline underline-offset-4" href="/basket">← Return to basket</Link>
       </aside>
