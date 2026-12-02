@@ -41,17 +41,6 @@ function PrimaryLogo() {
   );
 }
 
-function SecondaryWordmark() {
-  return (
-    <span className="flex flex-col items-center leading-none">
-      <span className="font-[var(--font-heading)] text-[1.65rem] font-bold tracking-[.08em] text-[var(--scrummy-navy)] sm:text-[1.85rem]">
-        SCRUMMY<span className="brand-heart ml-1">♥</span>
-      </span>
-      <span className="brand-script mt-[-1px] text-[1.35rem] leading-[.85] text-[var(--scrummy-navy)]">Cookie Co.</span>
-    </span>
-  );
-}
-
 export function SiteHeader() {
   return (
     <header className="relative z-20 border-b border-[var(--line)] bg-[var(--vanilla-cream)]">
