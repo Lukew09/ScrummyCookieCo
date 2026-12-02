@@ -1,17 +1,17 @@
-name: Stage 1 quality checks
+name: Application quality checks
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, stage-1-foundation, stage-2-product-catalogue]
   push:
-    branches: [main, stage-1-foundation]
+    branches: [main, stage-1-foundation, stage-2-product-catalogue, stage-3-basket-checkout]
 
 permissions:
   contents: read
 
 jobs:
   quality:
-    name: Lint and TypeScript
+    name: Lint, typecheck and production build
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -20,9 +20,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Install dependencies
         run: npm install
       - name: Run ESLint
         run: npm run lint
       - name: Run TypeScript checks
         run: npm run typecheck
+      - name: Create production build
+        run: npm run build
