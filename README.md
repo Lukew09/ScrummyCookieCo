@@ -50,10 +50,11 @@ Without a database URL, the public storefront retains its demo catalogue in deve
 - Server-side admin checks for dashboard pages and mutations.
 - Review of demo checkout submissions, selected collection slots and order-status updates.
 - Admin collection-slot management with date, time window, optional order cut-off, capacity and active/closed controls.
+- Cancelling a saved demo order releases one space; reopening a cancelled order must reacquire capacity.
 - Customer-facing collection availability and server-side capacity checks when saving a demo submission.
 - Product prices remain optional; no business facts or allergen claims are invented.
 
-The seed command updates the configured owner password when run. Do not run it casually against a production database. Complete a security review before public launch.
+After updating to the Stage 5 branch, run `npm run db:generate` and `npm run db:push` to apply the new collection-slot model to your configured database. Existing order records are retained; collection slots are initially empty and must be configured in the admin dashboard. The seed command updates the configured owner password when run. Do not run it casually against a production database. Complete a security review before public launch.
 
 ## Planned stages
 
