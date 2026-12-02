@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { MAX_CART_ITEMS, MAX_ITEM_QUANTITY } from "@/lib/cart";
 import { prisma } from "@/lib/prisma";
-import { isCollectionSlotAvailable, ukTodayStart } from "@/lib/collection";
+import { ukTodayStart } from "@/lib/collection";
 import { getStripe } from "@/lib/stripe";
 
 type RequestBody = {
