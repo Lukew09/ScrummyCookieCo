@@ -115,3 +115,82 @@ export async function updateOrderStatusAction(fd: FormData) {
   const query = returnStatus.data === "ALL" ? "updated=1" : `status=${returnStatus.data}&updated=1`;
   redirect(`/admin/orders?${query}`);
 }
+
+
+const collectionSlotSchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid date."),
+  startTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, "Enter a valid start time."),
+  endTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, "Enter a valid end time."),
+  capacity: z.coerce.number().int().min(1).max(500),
+  cutoffAt: z.string().optional(),
+}).refine((value) => value.endTime > value.startTime, {
+  message: "The end time must be later than the start time.",
+  path: ["endTime"],
+});
+
+export async function createCollectionSlotAction(fd: FormData) {
+  await requireAdmin();
+  const parsed = collectionSlotSchema.safeParse({
+    date: fd.get("date"),
+    startTime: fd.get("startTime"),
+    endTime: fd.get("endTime"),
+    capacity: fd.get("capacity"),
+    cutoffAt: fd.get("cutoffAt"),
+  });
+  if (!parsed.success) {
+    redirect("/admin/collection?error=details");
+  }
+
+  const value = parsed.data;
+  const date = new Date(`${value.date}T00:00:00.000Z`);
+  const cutoffAt = value.cutoffAt ? new Date(value.cutoffAt) : null;
+  if (Number.isNaN(date.getTime()) || (cutoffAt && Number.isNaN(cutoffAt.getTime()))) {
+    redirect("/admin/collection?error=details");
+  }
+
+  try {
+    await prisma.collectionSlot.create({
+      data: {
+        date,
+        startTime: value.startTime,
+        endTime: value.endTime,
+        capacity: value.capacity,
+        cutoffAt,
+      },
+    });
+  } catch (error) {
+    if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
+      redirect("/admin/collection?error=duplicate");
+    }
+    console.error("Unable to create collection slot.", error);
+    redirect("/admin/collection?error=save");
+  }
+
+  revalidatePath("/admin/collection");
+  revalidatePath("/checkout");
+  revalidatePath("/api/orders");
+  redirect("/admin/collection?saved=1");
+}
+
+export async function updateCollectionSlotAction(fd: FormData) {
+  await requireAdmin();
+  const id = String(fd.get("id") || "");
+  const capacity = Number(fd.get("capacity"));
+  const isActive = fd.get("isActive") === "on";
+  if (!id || !Number.isInteger(capacity) || capacity < 1 || capacity > 500) {
+    redirect("/admin/collection?error=details");
+  }
+
+  const slot = await prisma.collectionSlot.findUnique({ where: { id }, select: { bookedCount: true } });
+  if (!slot) redirect("/admin/collection?error=missing");
+  if (capacity < slot.bookedCount) redirect("/admin/collection?error=capacity");
+
+  await prisma.collectionSlot.update({
+    where: { id },
+    data: { capacity, isActive },
+  });
+  revalidatePath("/admin/collection");
+  revalidatePath("/checkout");
+  revalidatePath("/api/orders");
+  redirect("/admin/collection?saved=1");
+}
