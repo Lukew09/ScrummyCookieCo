@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { parseUkLocalDateTime } from "@/lib/collection";
+import { collectionOrderExpiryAt } from "@/lib/order-policy";
 
 export async function expirePastCollectionOrders(now = new Date()) {
   const today = new Date(new Intl.DateTimeFormat("en-CA", {
@@ -19,8 +19,7 @@ export async function expirePastCollectionOrders(now = new Date()) {
   let expiredCount = 0;
   for (const order of candidates) {
     if (!order.collectionSlot) continue;
-    const date = order.collectionSlot.date.toISOString().slice(0, 10);
-    const expiryAt = parseUkLocalDateTime(`${date}T${order.collectionSlot.endTime}`);
+    const expiryAt = collectionOrderExpiryAt(order.collectionSlot.date, order.collectionSlot.endTime);
     if (!expiryAt || expiryAt > now) continue;
 
     await prisma.$transaction(async (tx) => {
