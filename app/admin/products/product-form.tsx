@@ -22,22 +22,22 @@ const initialState: ProductFormState = {};
 
 export function ProductForm({ product }: { product?: ProductValues }) {
   const [state, formAction, isPending] = useActionState(saveProductAction, initialState);
-  const editing = Boolean(product?.id);
+  const editing = Boolean(product?.id);\n  const formKey = product?.id || "new";
 
   function errorFor(field: string) {
     const message = state.fieldErrors?.[field]?.[0];
-    return message ? <p id={`${field}-error`} className="mt-1 text-sm text-red-700" role="alert">{message}</p> : null;
+    return message ? <p id={`${field}-error-${formKey}`} className="mt-1 text-sm text-red-700" role="alert">{message}</p> : null;
   }
 
   function input(label: string, name: string, value = "", options: { required?: boolean; type?: string; hint?: string } = {}) {
     const error = state.fieldErrors?.[name]?.[0];
     return (
       <div>
-        <label htmlFor={name} className="eyebrow mb-2 block">{label}{options.required ? " *" : ""}</label>
-        <input id={name} name={name} type={options.type || "text"} defaultValue={value} required={options.required}
-          aria-invalid={Boolean(error)} aria-describedby={error ? `${name}-error` : options.hint ? `${name}-hint` : undefined}
+        <label htmlFor={`${name}-${formKey}`} className="eyebrow mb-2 block">{label}{options.required ? " *" : ""}</label>
+        <input id={`${name}-${formKey}`} name={name} type={options.type || "text"} defaultValue={value} required={options.required}
+          aria-invalid={Boolean(error)} aria-describedby={error ? `${name}-error-${formKey}` : options.hint ? `${name}-hint-${formKey}` : undefined}
           className={`w-full rounded-xl border p-3 text-sm ${error ? "border-red-600" : "border-[var(--line)]"}`} />
-        {options.hint && <p id={`${name}-hint`} className="mt-1 text-xs text-[var(--chocolate-soft)]">{options.hint}</p>}
+        {options.hint && <p id={`${name}-hint-${formKey}`} className="mt-1 text-xs text-[var(--chocolate-soft)]">{options.hint}</p>}
         {errorFor(name)}
       </div>
     );
@@ -52,8 +52,8 @@ export function ProductForm({ product }: { product?: ProductValues }) {
       {input("Image alt text", "imageAlt", product?.imageAlt, { required: true })}
       {input("Image class", "imageClass", product?.imageClass || "cookie-photo-one", { required: true, hint: "Use an existing image class from the site styles." })}
       <div>
-        <label htmlFor={`category-${product?.id || "new"}`} className="eyebrow mb-2 block">Category *</label>
-        <select id={`category-${product?.id || "new"}`} name="category" defaultValue={product?.category || "Signature"} className="w-full rounded-xl border border-[var(--line)] p-3 text-sm">
+        <label htmlFor={`category-${formKey}`} className="eyebrow mb-2 block">Category *</label>
+        <select id={`category-${formKey}`} name="category" defaultValue={product?.category || "Signature"} className="w-full rounded-xl border border-[var(--line)] p-3 text-sm">
           <option>Signature</option><option>Indulgent</option><option>Seasonal</option>
         </select>
         {errorFor("category")}
@@ -62,17 +62,17 @@ export function ProductForm({ product }: { product?: ProductValues }) {
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="featured" defaultChecked={product?.featured} /> Featured product</label>
       <div className="sm:col-span-2">
         <label htmlFor={`description-${product?.id || "new"}`} className="eyebrow mb-2 block">Description *</label>
-        <textarea id={`description-${product?.id || "new"}`} name="description" defaultValue={product?.description} required minLength={10} maxLength={3000} rows={3} aria-invalid={Boolean(state.fieldErrors?.description?.length)} aria-describedby={state.fieldErrors?.description?.length ? "description-error" : undefined} className="w-full rounded-xl border border-[var(--line)] p-3 text-sm" />
+        <textarea id={`description-${product?.id || "new"}`} name="description" defaultValue={product?.description} required minLength={10} maxLength={3000} rows={3} aria-invalid={Boolean(state.fieldErrors?.description?.length)} aria-describedby={state.fieldErrors?.description?.length ? `description-error-${formKey}` : undefined} className="w-full rounded-xl border border-[var(--line)] p-3 text-sm" />
         {errorFor("description")}
       </div>
       <div>
         <label htmlFor={`ingredients-${product?.id || "new"}`} className="eyebrow mb-2 block">Ingredients (owner supplied)</label>
-        <textarea id={`ingredients-${product?.id || "new"}`} name="ingredients" defaultValue={product?.ingredients || ""} maxLength={3000} rows={3} aria-invalid={Boolean(state.fieldErrors?.ingredients?.length)} aria-describedby={state.fieldErrors?.ingredients?.length ? "ingredients-error" : undefined} className="w-full rounded-xl border border-[var(--line)] p-3 text-sm" />
+        <textarea id={`ingredients-${product?.id || "new"}`} name="ingredients" defaultValue={product?.ingredients || ""} maxLength={3000} rows={3} aria-invalid={Boolean(state.fieldErrors?.ingredients?.length)} aria-describedby={state.fieldErrors?.ingredients?.length ? `ingredients-error-${formKey}` : undefined} className="w-full rounded-xl border border-[var(--line)] p-3 text-sm" />
         {errorFor("ingredients")}
       </div>
       <div>
         <label htmlFor={`allergens-${product?.id || "new"}`} className="eyebrow mb-2 block">Allergen information (owner supplied)</label>
-        <textarea id={`allergens-${product?.id || "new"}`} name="allergenInfo" defaultValue={product?.allergenInfo || ""} maxLength={2000} rows={3} aria-invalid={Boolean(state.fieldErrors?.allergenInfo?.length)} aria-describedby={state.fieldErrors?.allergenInfo?.length ? "allergenInfo-error" : undefined} className="w-full rounded-xl border border-[var(--line)] p-3 text-sm" />
+        <textarea id={`allergens-${product?.id || "new"}`} name="allergenInfo" defaultValue={product?.allergenInfo || ""} maxLength={2000} rows={3} aria-invalid={Boolean(state.fieldErrors?.allergenInfo?.length)} aria-describedby={state.fieldErrors?.allergenInfo?.length ? `allergenInfo-error-${formKey}` : undefined} className="w-full rounded-xl border border-[var(--line)] p-3 text-sm" />
         {errorFor("allergenInfo")}
       </div>
       {state.formError && <p className="sm:col-span-2 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800" role="alert">{state.formError}</p>}
