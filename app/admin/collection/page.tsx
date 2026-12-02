@@ -30,14 +30,14 @@ export default async function AdminCollectionPage({ searchParams }: Props) {
     <main className="site-shell min-h-screen">
       <header className="border-b border-[var(--line)] bg-[var(--paper)]">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
-          <Link href="/" className="font-serif text-2xl font-bold">scrummy<span className="text-[var(--caramel)]">.</span></Link>
+          <Link href="/" aria-label="Scrummy Cookie Co. home" className="flex flex-col leading-none"><span className="font-[var(--font-heading)] text-2xl font-bold tracking-[.07em]">SCRUMMY<span className="text-[var(--dusty-pink)]">♥</span></span><span className="brand-script text-xl">Cookie Co.</span></Link>
           <nav className="flex items-center gap-4 text-sm"><Link href="/admin">Dashboard</Link><Link href="/admin/orders">Orders</Link><Link href="/admin/products">Products</Link><span className="hidden sm:inline">{admin.email}</span></nav>
         </div>
       </header>
 
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-12">
         <p className="eyebrow">Store management</p>
-        <h1 className="display-heading mt-3 text-5xl">Collection <span className="italic text-[var(--caramel)]">slots.</span></h1>
+        <h1 className="display-heading mt-3 text-5xl">Collection <span className="brand-script text-[var(--dusty-pink)]">slots.</span></h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--chocolate-soft)]">Create collection dates and time windows, set the number of orders each slot can accept, and close slots when needed. Times use the UK local clock.</p>
 
         {params.saved && <p role="status" className="mt-6 rounded-xl bg-[var(--cream-deep)] p-4 text-sm">Collection settings saved.</p>}
