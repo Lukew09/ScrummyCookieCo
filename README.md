@@ -36,6 +36,7 @@ Without a database URL, the public storefront retains its demo catalogue in deve
 | `npm run build` | Generate Prisma Client and build |
 | `npm run start` | Run production build |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run collection date and capacity unit tests |
 | `npm run typecheck` | Generate Prisma Client and typecheck |
 | `npm run db:generate` | Generate Prisma Client |
 | `npm run db:push` | Apply schema to PostgreSQL |
@@ -51,6 +52,7 @@ Without a database URL, the public storefront retains its demo catalogue in deve
 - Review of demo checkout submissions, selected collection slots and order-status updates.
 - Admin collection-slot management with date, time window, optional order cut-off, capacity and active/closed controls.
 - Cancelling a saved demo order releases one space; reopening a cancelled order must reacquire capacity.
+- Unit tests cover UK winter/summer time conversion, daylight-saving gaps, invalid cut-offs and collection capacity availability.
 - Customer-facing collection availability and server-side capacity checks when saving a demo submission.
 - Product prices remain optional; no business facts or allergen claims are invented.
 
