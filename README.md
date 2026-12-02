@@ -4,11 +4,13 @@ A premium, modern storefront for a UK artisan cookie business, built incremental
 
 ## Current progress
 
-**Stage 5 — Collection scheduling and capacity controls (implementation in progress).** Stage 4 has been tested by the owner and is retained as the base for this branch.
+**Stage 5.5 — Pay on collection (implementation in progress).** This branch is based on the completed and owner-tested Stage 5 branch.
 
-Stages 1–4 are retained. Stage 5 adds admin-managed collection slots, capacity limits, optional order cut-offs, customer slot selection and server-side capacity reservation for saved demo submissions. These submissions are still not accepted orders and no payment or collection is arranged.
+Customers can now place real database-backed orders, reserve a collection slot, and choose cash or card payment on collection. Secure online payments are clearly described as coming soon. New orders are unpaid until an administrator records payment received. Customer confirmation and business notification emails are queued and sent through Resend when configured.
 
-**Not live commerce:** prices, ingredients, allergen statements and collection arrangements require owner approval. Stage 5 collection scheduling is a configurable demo workflow; there is no payment processing or customer email.
+Unpaid orders expire at the end of their selected collection window. Expiry is processed when collection availability is requested or the admin orders page is opened, and the reserved capacity is released transactionally. This lazy expiry avoids requiring a scheduler during this stage; expired orders cannot be reopened.
+
+**Not yet production-ready:** configure a verified sender domain and business notification address, review customer-facing policies and business information, and complete the owner-led functional/security tests before launch.
 
 ## Requirements
 
@@ -73,6 +75,19 @@ The shared tokens and base styles live in `app/globals.css`. Google Fonts are lo
 - Customer-facing collection availability and server-side capacity checks when saving a demo submission.
 - Product prices remain optional; no business facts or allergen claims are invented.
 
+## Stage 5.5 — Pay on collection
+
+- Real customer orders are saved to PostgreSQL; the former demo-only submission flow is removed.
+- Customers are told before ordering that secure online payments are coming soon and that payment is due at collection.
+- Customers choose either cash or card on collection. No card details are collected or stored.
+- Order totals are calculated server-side from current database prices. If any product has no configured price, the total remains “To be confirmed”.
+- Orders start as unpaid. Admins can record payment received only for pending or confirmed orders. An order cannot be fulfilled until payment is recorded, and expired orders cannot be reopened.
+- Cancelling an order releases its collection capacity; unpaid orders also expire after their selected collection window ends and release capacity exactly once.
+- Customer confirmation and business notification messages are stored in an email outbox and sent using Resend. Configure `EMAIL_PROVIDER_API_KEY`, `EMAIL_FROM` and `BUSINESS_NOTIFICATION_EMAIL`. If the provider is not configured or a send fails, the order remains saved and the outbox records the delivery state.
+- Expiry is processed lazily when availability is requested or the admin orders page is opened. A scheduled background job can be added later if continuous expiry processing is required.
+
+After updating to this branch, run `npm run db:generate` and `npm run db:push`. These add payment fields and the email outbox without dropping existing order data. Existing Stage 5 demo orders retain their existing demo flag and receive the schema defaults.
+
 After updating to the Stage 5 branch, run `npm run db:generate` and `npm run db:push` to apply the new collection-slot model to your configured database. Existing order records are retained; collection slots are initially empty and must be configured in the admin dashboard. The seed command updates the configured owner password when run. Do not run it casually against a production database. Complete a security review before public launch.
 
 ## Planned stages
@@ -81,8 +96,9 @@ After updating to the Stage 5 branch, run `npm run db:generate` and `npm run db:
 2. Product catalogue and detail pages.
 3. Basket and server-side validation.
 4. Database, admin authentication and product/order management — tested on `stage-4-database-admin`.
-5. Collection scheduling and capacity — underway on `stage-5-collection-scheduling`.
-6. Stripe Checkout, verified webhooks and transactional emails.
+5. Collection scheduling and capacity — completed on `stage-5-collection-scheduling`.
+5.5. Pay on collection, order emails, expiry and admin payment controls — underway on `stage-5.5-pay-on-collection`.
+6. Stripe Checkout and verified webhooks (future secure online payments).
 7. FAQ/content management and grounded AI chatbot.
 8. Legal placeholders, accessibility, tests and deployment readiness.
 
