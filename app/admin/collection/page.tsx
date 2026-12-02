@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createCollectionSlotAction, updateCollectionSlotAction } from "@/app/admin/actions";
 import { getAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { expirePastCollectionOrders } from "@/lib/order-expiry";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,7 @@ type Props = { searchParams: Promise<{ error?: string; saved?: string }> };
 export default async function AdminCollectionPage({ searchParams }: Props) {
   const admin = await getAdmin();
   if (!admin) redirect("/admin/login");
+  await expirePastCollectionOrders();
   const params = await searchParams;
   const slots = await prisma.collectionSlot.findMany({
     orderBy: [{ date: "asc" }, { startTime: "asc" }],
