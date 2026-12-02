@@ -14,9 +14,6 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 export async function GET() {
-  const customerName = customer.name.trim();
-  const customerEmail = customer.email.trim().toLowerCase();
-
   if (!process.env.DATABASE_URL) {
     return NextResponse.json({ slots: [], schedulingConfigured: false });
   }
@@ -38,6 +35,7 @@ export async function GET() {
         endTime: true,
         capacity: true,
         bookedCount: true,
+        isActive: true,
         cutoffAt: true,
       },
     });
@@ -99,6 +97,9 @@ export async function POST(request: Request) {
   if (customer.comments !== undefined && (typeof customer.comments !== "string" || customer.comments.length > 1000)) {
     return NextResponse.json({ message: "Your comments must be 1,000 characters or fewer." }, { status: 400 });
   }
+
+  const customerName = customer.name.trim();
+  const customerEmail = customer.email.trim().toLowerCase();
 
   if (!process.env.DATABASE_URL) {
     return NextResponse.json({
