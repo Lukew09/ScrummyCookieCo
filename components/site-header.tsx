@@ -1,12 +1,6 @@
 import Link from "next/link";
 import { CartIndicator } from "@/components/cart-indicator";
 
-const navigation = [
-  { label: "Shop cookies", href: "/shop" },
-  { label: "Our story", href: "/#story" },
-  { label: "Ordering", href: "/#ordering" },
-];
-
 function PrimaryLogo() {
   return (
     <svg aria-hidden="true" className="h-[76px] w-[76px] shrink-0 sm:h-[94px] sm:w-[94px] lg:h-[104px] lg:w-[104px]" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -53,15 +47,9 @@ export function SiteHeader() {
           <PrimaryLogo />
         </Link>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-4 sm:gap-7 lg:gap-10">
-          <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex lg:gap-9">
-            {navigation.map((item) => <Link className="whitespace-nowrap font-[var(--font-heading)] text-[.9rem] font-medium tracking-wide text-[var(--scrummy-navy)] transition-colors hover:text-[var(--dusty-pink)]" href={item.href} key={item.label}>{item.label}</Link>)}
-          </nav>
           <div className="shrink-0"><CartIndicator /></div>
         </div>
       </div>
-      <nav aria-label="Mobile navigation" className="flex items-center justify-center gap-7 border-t border-[var(--line)] bg-white/50 px-4 py-2.5 md:hidden">
-        {navigation.map((item) => <Link className="font-[var(--font-heading)] text-[.82rem] font-medium text-[var(--scrummy-navy)]" href={item.href} key={item.label}>{item.label}</Link>)}
-      </nav>
     </header>
   );
 }
