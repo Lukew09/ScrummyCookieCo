@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 import { getStripe } from "@/lib/stripe";
 import { processOrderEmailOutbox } from "@/lib/email";
+import { isSuccessfulCheckoutEvent, shouldReleaseExpiredCheckout } from "@/lib/payment";
 
 export const runtime = "nodejs";
 
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
     await prisma.$transaction(async (tx) => {
       const alreadyProcessed = await tx.stripeWebhookEvent.findUnique({ where: { eventId: event.id } });
       if (alreadyProcessed) {
-        const metadata = (event.data.object as { metadata?: Record<string, string> }).metadata;
+        const metadata = (event.data.object as unknown as { metadata?: Record<string, string> }).metadata;
         orderId = metadata?.orderId ?? null;
         return;
       }
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
         orderId = object.metadata?.orderId ?? null;
         const order = orderId ? await tx.order.findUnique({ where: { id: orderId }, select: { id: true, paymentStatus: true, collectionSlotId: true, customerEmail: true } }) : null;
         if (order) {
-          if ((event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") && object.payment_status === "paid") {
+          if (isSuccessfulCheckoutEvent(event.type, object.payment_status)) {
             await tx.order.update({
               where: { id: order.id },
               data: {
@@ -60,7 +61,7 @@ export async function POST(request: Request) {
               ].filter((entry) => entry.recipient.length > 0),
               skipDuplicates: true,
             });
-          } else if (event.type === "checkout.session.expired" && ["PENDING", "FAILED"].includes(order.paymentStatus)) {
+          } else if (shouldReleaseExpiredCheckout(event.type, order.paymentStatus)) {
             await tx.order.update({ where: { id: order.id }, data: { paymentStatus: "EXPIRED", status: "CANCELLED" } });
             if (order.collectionSlotId) {
               await tx.collectionSlot.updateMany({
