@@ -109,9 +109,59 @@ export async function updateOrderStatusAction(fd: FormData) {
   const status = z.enum(["PENDING_REVIEW", "CONFIRMED", "FULFILLED", "CANCELLED"]).safeParse(fd.get("status"));
   const returnStatus = z.enum(["ALL", "PENDING_REVIEW", "CONFIRMED", "FULFILLED", "CANCELLED"]).safeParse(fd.get("returnStatus"));
   if (!id || !status.success || !returnStatus.success) throw new Error("Invalid order update.");
-  await prisma.order.update({ where: { id }, data: { status: status.data } });
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      const current = await tx.order.findUnique({
+        where: { id },
+        select: { status: true, collectionSlotId: true },
+      });
+      if (!current) throw new Error("ORDER_NOT_FOUND");
+      if (current.status === status.data) return;
+
+      if (current.status === "CANCELLED" && status.data !== "CANCELLED" && current.collectionSlotId) {
+        const reserved = await tx.collectionSlot.updateMany({
+          where: {
+            id: current.collectionSlotId,
+            isActive: true,
+            bookedCount: { lt: tx.collectionSlot.fields.capacity },
+          },
+          data: { bookedCount: { increment: 1 } },
+        });
+        if (reserved.count !== 1) throw new Error("COLLECTION_CAPACITY_FULL");
+      }
+
+      const changed = await tx.order.updateMany({
+        where: { id, status: current.status },
+        data: { status: status.data },
+      });
+      if (changed.count !== 1) throw new Error("ORDER_CHANGED");
+
+      if (current.status !== "CANCELLED" && status.data === "CANCELLED" && current.collectionSlotId) {
+        const released = await tx.collectionSlot.updateMany({
+          where: { id: current.collectionSlotId, bookedCount: { gt: 0 } },
+          data: { bookedCount: { decrement: 1 } },
+        });
+        if (released.count !== 1) throw new Error("COLLECTION_CAPACITY_RELEASE_FAILED");
+      }
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "COLLECTION_CAPACITY_FULL") {
+      redirect(`/admin/orders?error=capacity${returnStatus.data === "ALL" ? "" : `&status=${returnStatus.data}`}`);
+    }
+    if (error instanceof Error && error.message === "ORDER_NOT_FOUND") {
+      redirect("/admin/orders?error=missing");
+    }
+    if (error instanceof Error && error.message === "ORDER_CHANGED") {
+      redirect("/admin/orders?error=conflict");
+    }
+    console.error("Unable to update order status.", error);
+    redirect("/admin/orders?error=save");
+  }
+
   revalidatePath("/admin");
   revalidatePath("/admin/orders");
+  revalidatePath("/admin/collection");
   const query = returnStatus.data === "ALL" ? "updated=1" : `status=${returnStatus.data}&updated=1`;
   redirect(`/admin/orders?${query}`);
 }
