@@ -24,6 +24,9 @@ function ukTodayStart() {
 }
 
 export async function GET() {
+  const customerName = customer.name.trim();
+  const customerEmail = customer.email.trim().toLowerCase();
+
   if (!process.env.DATABASE_URL) {
     return NextResponse.json({ slots: [], schedulingConfigured: false });
   }
@@ -149,8 +152,8 @@ export async function POST(request: Request) {
       return tx.order.create({
         data: {
           orderNumber,
-          customerName: customer.name!.trim(),
-          customerEmail: (customer.email as string).trim().toLowerCase(),
+          customerName,
+          customerEmail,
           comments: typeof customer.comments === "string" ? customer.comments.trim() || null : null,
           status: "PENDING_REVIEW",
           isDemo: true,
