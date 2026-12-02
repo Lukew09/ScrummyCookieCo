@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { MAX_CART_ITEMS, MAX_ITEM_QUANTITY } from "@/lib/cart";
 import { prisma } from "@/lib/prisma";
+import { isCollectionSlotAvailable, ukTodayStart } from "@/lib/collection";
 
 type RequestBody = {
   items?: unknown;
@@ -11,17 +12,6 @@ type RequestBody = {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
-
-function ukTodayStart() {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/London",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "";
-  return new Date(`${part("year")}-${part("month")}-${part("day")}T00:00:00.000Z`);
-}
 
 export async function GET() {
   const customerName = customer.name.trim();
@@ -53,7 +43,7 @@ export async function GET() {
     });
     return NextResponse.json({
       slots: slots
-        .filter((slot) => slot.bookedCount < slot.capacity)
+        .filter((slot) => isCollectionSlotAvailable(slot, now))
         .map((slot) => ({
           id: slot.id,
           date: slot.date.toISOString().slice(0, 10),
