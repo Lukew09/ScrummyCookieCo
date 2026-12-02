@@ -50,11 +50,15 @@ export async function POST(request: Request) {
   if (typeof customer.email !== "string" || customer.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) {
     return NextResponse.json({ message: "Please enter a valid email address." }, { status: 400 });
   }
+  if (customer.comments !== undefined && (typeof customer.comments !== "string" || customer.comments.length > 1000)) {
+    return NextResponse.json({ message: "Your comments must be 1,000 characters or fewer." }, { status: 400 });
+  }
   if (typeof body.collectionSlotId !== "string" || body.collectionSlotId.length < 1 || body.collectionSlotId.length > 100) {
     return NextResponse.json({ message: "Please choose an available collection date and time." }, { status: 400 });
   }
 
   let orderId: string | null = null;
+  let stripeSessionId: string | null = null;
   try {
     const orderNumber = "SCC-" + randomUUID().slice(0, 8).toUpperCase();
     const order = await prisma.$transaction(async (tx) => {
@@ -105,7 +109,12 @@ export async function POST(request: Request) {
     });
 
     const stripe = getStripe();
-    const origin = new URL(request.url).origin;
+    const origin = process.env.NEXT_PUBLIC_SITE_URL
+      ? new URL(process.env.NEXT_PUBLIC_SITE_URL).origin
+      : new URL(request.url).origin;
+    if (process.env.NODE_ENV === "production" && !origin.startsWith("https://")) {
+      throw new Error("INVALID_PUBLIC_SITE_URL");
+    }
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       payment_method_types: ["card"],
@@ -124,9 +133,17 @@ export async function POST(request: Request) {
       success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/checkout/cancel?order_id=${encodeURIComponent(order.id)}`,
     });
+    stripeSessionId = session.id;
     await prisma.order.update({ where: { id: order.id }, data: { stripeSessionId: session.id } });
     return NextResponse.json({ checkoutUrl: session.url });
   } catch (error) {
+    if (stripeSessionId) {
+      try {
+        await getStripe().checkout.sessions.expire(stripeSessionId);
+      } catch (expireError) {
+        console.error("Unable to expire orphaned Stripe Checkout session.", expireError);
+      }
+    }
     if (orderId) {
       try {
         await prisma.$transaction(async (tx) => {
@@ -144,6 +161,7 @@ export async function POST(request: Request) {
     if (error instanceof Error && error.message === "PRODUCT_UNAVAILABLE") return NextResponse.json({ message: "A product is no longer available. Please refresh your basket." }, { status: 400 });
     if (error instanceof Error && error.message === "PRODUCT_PRICE_UNAVAILABLE") return NextResponse.json({ message: "One or more products do not have a confirmed price and cannot be purchased yet." }, { status: 400 });
     if (error instanceof Error && error.message === "ORDER_TOTAL_INVALID") return NextResponse.json({ message: "The order total could not be calculated." }, { status: 400 });
+    if (error instanceof Error && error.message === "INVALID_PUBLIC_SITE_URL") return NextResponse.json({ message: "Checkout is not configured correctly. Please contact the store." }, { status: 503 });
     console.error("Unable to create Stripe Checkout session.", error);
     return NextResponse.json({ message: "We couldn't start secure checkout. Please try again later." }, { status: 503 });
   }
