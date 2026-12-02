@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { parseUkLocalDateTime, ukTodayStart } from "@/lib/collection";
 import { clearAdminSession, createAdminSession, requireAdmin } from "@/lib/auth";
+import { canFulfilOrder, canRecordCollectionPayment } from "@/lib/order-policy";
 
 const loginSchema = z.object({
   email: z.string().email().max(254),
@@ -119,7 +120,7 @@ export async function updateOrderStatusAction(fd: FormData) {
       });
       if (!current) throw new Error("ORDER_NOT_FOUND");
       if (current.status === "EXPIRED") throw new Error("ORDER_EXPIRED");
-      if (status.data === "FULFILLED" && current.paymentStatus !== "PAID") throw new Error("PAYMENT_REQUIRED");
+      if (status.data === "FULFILLED" && !canFulfilOrder(current)) throw new Error("PAYMENT_REQUIRED");
       if (status.data === "CANCELLED" && current.paymentStatus === "PAID") throw new Error("REFUND_REQUIRED");
       if (current.status === status.data) return;
 
