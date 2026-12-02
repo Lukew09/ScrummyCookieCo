@@ -23,6 +23,7 @@ export default async function AdminCollectionPage({ searchParams }: Props) {
     save: "The collection slot could not be saved. Please try again.",
     missing: "That collection slot could not be found. Refresh the page.",
     capacity: "Capacity cannot be reduced below the number of existing bookings.",
+    conflict: "This slot received a booking while you were editing it. Refresh the page and try again.",
   };
 
   return (
