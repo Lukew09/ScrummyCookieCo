@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useCart } from "@/components/cart-provider";
 import { products } from "@/lib/products";
 
 export function BasketContent() {
   const { items, hydrated, setQuantity, removeItem } = useCart();
-  const [message, setMessage] = useState("");
   const productMap = useMemo(() => new Map(products.map((product) => [product.slug, product])), []);
   const validItems = items.flatMap((item) => {
     const product = productMap.get(item.slug);
@@ -55,7 +54,6 @@ export function BasketContent() {
         <div className="flex justify-between py-4 text-sm"><span>Estimated total</span><strong>To be confirmed</strong></div>
         <p className="text-xs leading-5 text-[var(--chocolate-soft)]">Prices have not yet been provided, so a payable total cannot be calculated. This demo basket cannot place a real order or take payment.</p>
         <Link className="mt-6 inline-flex w-full justify-center rounded-full bg-[var(--chocolate)] px-6 py-4 text-[0.68rem] font-bold uppercase tracking-wider text-white transition-colors hover:bg-[var(--caramel)]" href="/checkout">Continue to demo checkout</Link>
-        {message && <p role="status" className="mt-4 text-xs">{message}</p>}
       </aside>
     </div>
   );
