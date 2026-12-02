@@ -4,11 +4,11 @@ A premium, modern storefront for a UK artisan cookie business, built incremental
 
 ## Current progress
 
-**Stage 5 — Collection scheduling and capacity controls (implementation in progress).** Stage 4 has been tested by the owner and is retained as the base for this branch.
+**Stage 6 — Stripe Checkout, verified webhooks and transactional emails (implementation in progress).** Stages 4 and 5 have been tested by the owner and are retained as the base for this branch.
 
-Stages 1–4 are retained. Stage 5 adds admin-managed collection slots, capacity limits, optional order cut-offs, customer slot selection and server-side capacity reservation for saved demo submissions. These submissions are still not accepted orders and no payment or collection is arranged.
+Stages 1–5 are retained. Stage 6 adds server-created Stripe Checkout sessions, database-priced GBP line items, signed webhook verification, idempotent payment event processing, payment-state tracking and a transactional email outbox using Resend. Payment is only recorded after Stripe confirms it server-to-server.
 
-**Not live commerce:** prices, ingredients, allergen statements and collection arrangements require owner approval. Stage 5 collection scheduling is a configurable demo workflow; there is no payment processing or customer email.
+**Not yet production-ready:** configure Stripe and Resend credentials, test the complete webhook and email flow, verify business prices and collection arrangements, and complete legal/security review before accepting live payments. Use Stripe test-mode keys while testing.
 
 ## Requirements
 
@@ -42,7 +42,7 @@ Without a database URL, the public storefront retains its demo catalogue in deve
 | `npm run db:push` | Apply schema to PostgreSQL |
 | `npm run db:seed` | Seed demo products and initial admin |
 
-## Stage 4 functionality
+## Stage 6 payment and email setup\n\n1. Add `STRIPE_SECRET_KEY` from your Stripe account (use a test key first).\n2. Register `https://YOUR-DOMAIN/api/stripe/webhook` as a Stripe webhook endpoint. Subscribe to `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, and `payment_intent.payment_failed`. Copy its signing secret to `STRIPE_WEBHOOK_SECRET`.\n3. Create a Resend account, verify the sending domain, and set `RESEND_API_KEY`, `EMAIL_FROM`, and `BUSINESS_NOTIFICATION_EMAIL`.\n4. Set `NEXT_PUBLIC_SITE_URL` to the canonical site URL.\n5. Run `npm install` after pulling this stage to install the new Stripe SDK dependency, then run `npm run db:generate` and `npm run db:push` to apply the new payment and email tables/fields.\n6. Test with Stripe test cards and Stripe CLI webhook forwarding before switching to live credentials. Do not use live payments until the owner has approved all product prices, collection details, customer-facing policies and email content.\n\nA paid order is created as pending admin review. The customer success page is informational only: it does not mark an order paid. Only a correctly signed Stripe webhook can do that. Expired checkout sessions release their collection reservation. Transactional emails are queued in the database and sent through Resend; configure Resend before testing confirmation emails. If email delivery fails, inspect `EmailOutbox` and resend the Stripe event after correcting the provider configuration. Admin status changes are disabled for unpaid live orders. Cancelling a paid order does not automatically issue a Stripe refund; handle refunds separately in Stripe and record them according to the business process.\n\n## Stage 4 functionality
 
 - PostgreSQL models for products, admin users, orders and order items.
 - Product creation/editing, publishing/unpublishing, archiving/restoring.
