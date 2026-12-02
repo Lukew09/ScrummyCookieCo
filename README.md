@@ -38,7 +38,7 @@ Without a database URL, the public storefront retains its demo catalogue in deve
 | `npm run build` | Generate Prisma Client and build |
 | `npm run start` | Run production build |
 | `npm run lint` | Run ESLint |
-| `npm test` | Run collection date and capacity unit tests |
+| `npm test` | Run collection, capacity and pay-on-collection policy tests |
 | `npm run typecheck` | Generate Prisma Client and typecheck |
 | `npm run db:generate` | Generate Prisma Client |
 | `npm run db:push` | Apply schema to PostgreSQL |
@@ -88,7 +88,7 @@ The shared tokens and base styles live in `app/globals.css`. Google Fonts are lo
 
 After updating to this branch, run `npm run db:generate` and `npm run db:push`. These add payment fields and the email outbox without dropping existing order data. Existing Stage 5 demo orders retain their existing demo flag and receive the schema defaults.
 
-After updating to the Stage 5 branch, run `npm run db:generate` and `npm run db:push` to apply the new collection-slot model to your configured database. Existing order records are retained; collection slots are initially empty and must be configured in the admin dashboard. The seed command updates the configured owner password when run. Do not run it casually against a production database. Complete a security review before public launch.
+The seed command updates the configured owner password when run. Do not run it casually against a production database. Complete a security review before public launch.
 
 ## Planned stages
 
