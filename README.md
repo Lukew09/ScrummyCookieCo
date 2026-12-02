@@ -19,8 +19,8 @@ Stages 1–3 are retained. Stage 4 adds PostgreSQL/Prisma, a database-backed pro
 ## Setup
 
 1. Run `npm install`.
-2. Copy `.env.example` to `.env.local`.
-3. Set `DATABASE_URL` to your PostgreSQL connection string.
+2. Copy `.env.example` to `.env` in the repository root (Prisma CLI reads this file).
+3. Replace the example `DATABASE_URL` with your PostgreSQL connection string before running database commands. A placeholder URL is sufficient only for Prisma Client generation; it does not connect to a database.
 4. Set `ADMIN_EMAIL`, `ADMIN_INITIAL_PASSWORD` and a random `AUTH_SECRET` (at least 32 characters).
 5. Run `npm run db:generate`, then `npm run db:push`.
 6. Run `npm run db:seed` to add the demo products and initial owner account.
