@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
-import { markOrderPaidAction, updateOrderStatusAction } from "@/app/admin/actions";
+import { markOrderPaidAction, retryOrderEmailsAction, updateOrderStatusAction } from "@/app/admin/actions";
 import { getAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { expirePastCollectionOrders } from "@/lib/order-expiry";
 
 const statuses = ["PENDING_REVIEW", "CONFIRMED", "FULFILLED", "CANCELLED", "EXPIRED"] as const;
-type Props = { searchParams: Promise<{ status?: string; updated?: string; paid?: string; error?: string }> };
+type Props = { searchParams: Promise<{ status?: string; updated?: string; paid?: string; emails?: string; error?: string }> };
 export const dynamic = "force-dynamic";
 
 const statusLabel: Record<string, string> = {
@@ -34,6 +34,7 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
         <p className="mt-3 text-sm text-[var(--chocolate-soft)]">Manage customer orders, collection arrangements and payments received at collection.</p>
         {params.updated === "1" && <p role="status" className="mt-4 rounded-xl border border-green-300 bg-green-50 p-3 text-sm text-green-900">Order status saved successfully.</p>}
         {params.paid === "1" && <p role="status" className="mt-4 rounded-xl border border-green-300 bg-green-50 p-3 text-sm text-green-900">Payment recorded successfully.</p>}
+        {params.emails === "checked" && <p role="status" className="mt-4 rounded-xl bg-[var(--blush-pink)] p-3 text-sm">Email delivery was checked. Review the delivery statuses on the order below.</p>}
         {params.error === "capacity" && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-900">This collection slot has no remaining capacity, so the cancelled order cannot be reopened.</p>}
         {params.error === "missing" && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-900">This order could not be found.</p>}
         {params.error === "conflict" && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-900">This order was changed by another admin. Refresh and try again.</p>}
@@ -85,7 +86,10 @@ export default async function AdminOrdersPage({ searchParams }: Props) {
                     <button className="rounded-full bg-[var(--scrummy-navy)] px-4 py-2 text-xs font-bold text-white">Save status</button>
                   </form>}
                 </div>
-                <p className="mt-3 text-[.7rem] text-[var(--chocolate-soft)]">Emails: {order.emailOutbox.length === 0 ? "Not queued" : order.emailOutbox.map((email) => `${email.type === "CUSTOMER_CONFIRMATION" ? "Customer" : "Business"} ${email.status.toLowerCase()}`).join(" · ")}</p>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-[.7rem] text-[var(--chocolate-soft)]">Emails: {order.emailOutbox.length === 0 ? "Not queued" : order.emailOutbox.map((email) => `${email.type === "CUSTOMER_CONFIRMATION" ? "Customer" : "Business"} ${email.status.toLowerCase()}`).join(" · ")}</p>
+                  {order.emailOutbox.some((email) => email.status !== "SENT") && <form action={retryOrderEmailsAction}><input type="hidden" name="id" value={order.id}/><button className="text-xs font-semibold underline">Retry email delivery</button></form>}
+                </div>
               </article>
             ))}
           </div>
