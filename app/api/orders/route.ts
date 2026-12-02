@@ -147,7 +147,7 @@ export async function POST(request: Request) {
       });
       await tx.emailOutbox.createMany({
         data: [
-          { orderId: created.id, type: "CUSTOMER_CONFIRMATION", recipient: customerEmail },
+          { orderId: created.id, type: "CUSTOMER_CONFIRMATION" as const, recipient: customerEmail },
           ...(process.env.BUSINESS_NOTIFICATION_EMAIL ? [{ orderId: created.id, type: "BUSINESS_NOTIFICATION" as const, recipient: process.env.BUSINESS_NOTIFICATION_EMAIL }] : []),
         ],
         skipDuplicates: true,
