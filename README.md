@@ -4,11 +4,11 @@ A premium, modern storefront for a UK artisan cookie business. The application i
 
 ## Current progress
 
-**Stage 1 — Project foundation, design system, responsive homepage and navigation.**
+**Stage 2 — Product catalogue and product detail pages using seeded demo data.**
 
-This stage establishes the Next.js App Router application, shared brand styling, responsive site header/footer and the first homepage experience. Product catalogue, basket, checkout, database and admin functionality are intentionally scheduled for later stages.
+The application includes the Stage 1 Next.js foundation, responsive branded homepage and navigation, plus a demo cookie catalogue at `/shop` and individual product pages at `/shop/[slug]`. The catalogue has category filters and the product pages include a quantity-selection preview.
 
-Business-specific information is represented by clearly marked draft content until it is confirmed by the owner. No real prices, ingredients, allergen statements, collection promises or contact details are invented.
+Product information is deliberately placeholder content. No real prices, ingredients, allergen statements, stock claims, collection promises or contact details are invented. The basket and purchasing flow are not implemented yet and are planned for Stage 3.
 
 ## Requirements
 
@@ -45,16 +45,11 @@ Business-specific information is represented by clearly marked draft content unt
 
 ## Environment variables
 
-See [`.env.example`](./.env.example) for the variable names reserved for upcoming integrations. Stage 1 does not require credentials. Do not add real secrets to the repository.
+See [`.env.example`](./.env.example) for the variable names reserved for upcoming integrations. Stage 2 does not require credentials. Do not add real secrets to the repository.
 
-## Design direction
+## Demo product data
 
-- Warm cream and off-white surfaces.
-- Deep chocolate typography and accents.
-- Restrained caramel and biscuit tones.
-- Editorial serif display typography paired with a clean sans-serif body face.
-- Responsive, mobile-first layouts and accessible focus states.
-- Food photography is represented by replaceable image placeholders until approved product photography is supplied.
+The initial product data is stored in [`lib/products.ts`](./lib/products.ts). It is a small seeded catalogue used to build and test the customer-facing experience. Replace the demo records with owner-approved product information before launch. Product data will move to the database when the database layer is introduced in a later stage.
 
 ## Owner setup checklist
 
@@ -76,7 +71,7 @@ The following information is needed before the relevant features can be finalise
 ## Planned delivery stages
 
 1. Project foundation, design system, responsive homepage and navigation.
-2. Product catalogue and product detail pages using seeded demo data.
+2. Product catalogue and product detail pages using seeded demo data. **In progress / implemented on the stage-2 branch; awaiting local verification.**
 3. Basket and server-validated order creation.
 4. Database schema, admin authentication and product/order management.
 5. Collection scheduling and capacity controls.
