@@ -109,9 +109,11 @@ export async function POST(request: Request) {
     });
 
     const stripe = getStripe();
-    const origin = process.env.NEXT_PUBLIC_SITE_URL
-      ? new URL(process.env.NEXT_PUBLIC_SITE_URL).origin
-      : new URL(request.url).origin;
+    const publicSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+    if (process.env.NODE_ENV === "production" && !publicSiteUrl) {
+      throw new Error("INVALID_PUBLIC_SITE_URL");
+    }
+    const origin = publicSiteUrl ? new URL(publicSiteUrl).origin : new URL(request.url).origin;
     if (process.env.NODE_ENV === "production" && !origin.startsWith("https://")) {
       throw new Error("INVALID_PUBLIC_SITE_URL");
     }
