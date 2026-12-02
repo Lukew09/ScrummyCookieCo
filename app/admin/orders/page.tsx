@@ -3,7 +3,7 @@ import {updateOrderStatusAction} from "@/app/admin/actions";
 import {getAdmin} from "@/lib/auth";
 import {prisma} from "@/lib/prisma";
 const statuses=["PENDING_REVIEW","CONFIRMED","FULFILLED","CANCELLED"] as const;
-type Props={searchParams:Promise<{status?:string;updated?:string}>};
+type Props={searchParams:Promise<{status?:string;updated?:string;error?:string}>};
 export const dynamic="force-dynamic";
 export default async function AdminOrdersPage({searchParams}:Props){
  if(!(await getAdmin()))redirect("/admin/login");
