@@ -138,14 +138,16 @@ export async function POST(request: Request) {
     await prisma.order.update({ where: { id: order.id }, data: { stripeSessionId: session.id } });
     return NextResponse.json({ checkoutUrl: session.url });
   } catch (error) {
+    let safeToReleaseReservation = stripeSessionId === null;
     if (stripeSessionId) {
       try {
-        await getStripe().checkout.sessions.expire(stripeSessionId);
+        const expiredSession = await getStripe().checkout.sessions.expire(stripeSessionId);
+        safeToReleaseReservation = expiredSession.status === "expired";
       } catch (expireError) {
-        console.error("Unable to expire orphaned Stripe Checkout session.", expireError);
+        console.error("Unable to expire orphaned Stripe Checkout session; keeping its collection reservation.", expireError);
       }
     }
-    if (orderId) {
+    if (orderId && safeToReleaseReservation) {
       try {
         await prisma.$transaction(async (tx) => {
           const order = await tx.order.findUnique({ where: { id: orderId! }, select: { collectionSlotId: true, paymentStatus: true } });
