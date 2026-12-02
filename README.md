@@ -42,6 +42,23 @@ Without a database URL, the public storefront retains its demo catalogue in deve
 | `npm run db:push` | Apply schema to PostgreSQL |
 | `npm run db:seed` | Seed demo products and initial admin |
 
+## Scrummy Cookie Co. brand system
+
+The website uses the approved Scrummy Cookie Co. brand profile:
+
+- **Primary navy:** `#20245C`
+- **Blush pink:** `#F8E9E7`
+- **Vanilla cream:** `#FFF9F2`
+- **Dusty pink:** `#D98F96`
+- **Biscuit:** `#C58B55`
+- **Chocolate brown:** `#6B4936`
+- **Oat beige:** `#E8CFAE`
+- **Typography:** Fredoka for headings, Poppins for body copy and Caveat for handwritten accents.
+- **Brand line:** “Freshly Baked, Always Scrummy.”
+- **Visual motifs:** subtle pink gingham, heart details, rounded forms and warm cookie-inspired accents.
+
+The shared tokens and base styles live in `app/globals.css`. Google Fonts are loaded through the stylesheet; system sans-serif fallbacks remain available if the font service cannot be reached.
+
 ## Stage 4 functionality
 
 - PostgreSQL models for products, admin users, orders and order items.
