@@ -34,6 +34,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
             Number.isInteger(item.quantity) &&
             item.quantity > 0 && item.quantity <= MAX_ITEM_QUANTITY
           );
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- Restore the saved basket after client mount to avoid an SSR hydration mismatch.
           setItems(valid);
         }
       }
