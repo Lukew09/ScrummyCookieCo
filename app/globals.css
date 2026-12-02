@@ -7,7 +7,7 @@
   --vanilla-cream: #FFF9F2;
   --dusty-pink: #D98F96;
   --biscuit: #C58B55;
-  --chocolate: #6B4936;
+  --chocolate-brown: #6B4936;
   --oat-beige: #E8CFAE;
 
   /* Backwards-compatible tokens used throughout the existing application. */
@@ -121,7 +121,7 @@ hr { border-color: var(--line); }
   background: var(--paper);
   box-shadow: 0 8px 28px rgba(32,36,92,.045);
 }
-.brand-rule { height: 1px; background: linear-gradient(90deg, transparent, var(--dusty-pink), transparent); }
+.brand-rule { height: 1px; background: linear-gradient(90deg, transparent, var(--dusty-pink), transparent); }\n.brand-outline { border: 1px solid rgba(32,36,92,.18); border-radius: 999px; }\n.brand-pill { border-radius: 999px; background: var(--blush-pink); color: var(--scrummy-navy); padding: .45rem .9rem; font-family: var(--font-heading); font-weight: 600; }\n.brand-button { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--scrummy-navy); color: white; padding: .9rem 1.5rem; font-family: var(--font-heading); font-weight: 600; }\n.brand-button:hover { background: var(--dusty-pink); color: var(--scrummy-navy); }
 
 @media (prefers-reduced-motion: no-preference) {
   .lift-on-hover { transition: transform 220ms ease, box-shadow 220ms ease; }
