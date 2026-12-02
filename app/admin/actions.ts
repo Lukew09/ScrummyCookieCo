@@ -107,8 +107,11 @@ export async function updateOrderStatusAction(fd: FormData) {
   await requireAdmin();
   const id = String(fd.get("id") || "");
   const status = z.enum(["PENDING_REVIEW", "CONFIRMED", "FULFILLED", "CANCELLED"]).safeParse(fd.get("status"));
-  if (!id || !status.success) throw new Error("Invalid order update.");
+  const returnStatus = z.enum(["ALL", "PENDING_REVIEW", "CONFIRMED", "FULFILLED", "CANCELLED"]).safeParse(fd.get("returnStatus"));
+  if (!id || !status.success || !returnStatus.success) throw new Error("Invalid order update.");
   await prisma.order.update({ where: { id }, data: { status: status.data } });
   revalidatePath("/admin");
   revalidatePath("/admin/orders");
+  const query = returnStatus.data === "ALL" ? "updated=1" : `status=${returnStatus.data}&updated=1`;
+  redirect(`/admin/orders?${query}`);
 }
