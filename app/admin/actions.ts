@@ -124,6 +124,8 @@ export async function updateOrderStatusAction(fd: FormData) {
           where: {
             id: current.collectionSlotId,
             isActive: true,
+            date: { gte: ukTodayStart() },
+            OR: [{ cutoffAt: null }, { cutoffAt: { gt: new Date() } }],
             bookedCount: { lt: prisma.collectionSlot.fields.capacity },
           },
           data: { bookedCount: { increment: 1 } },
@@ -177,6 +179,17 @@ const collectionSlotSchema = z.object({
   message: "The end time must be later than the start time.",
   path: ["endTime"],
 });
+
+function ukTodayStart() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/London",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "";
+  return new Date(`${part("year")}-${part("month")}-${part("day")}T00:00:00.000Z`);
+}
 
 function parseUkLocalDateTime(value: string): Date | null {
   const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/.exec(value);
