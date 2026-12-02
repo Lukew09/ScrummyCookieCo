@@ -64,8 +64,8 @@ After updating to the Stage 5 branch, run `npm run db:generate` and `npm run db:
 2. Product catalogue and detail pages.
 3. Basket and server-side validation.
 4. Database, admin authentication and product/order management — tested on `stage-4-database-admin`.
-5. Collection scheduling and capacity — underway on `stage-5-collection-scheduling`.
-6. Stripe Checkout, verified webhooks and transactional emails.
+5. Collection scheduling and capacity — tested on `stage-5-collection-scheduling`.
+6. Stripe Checkout, verified webhooks and transactional emails — underway on `stage-6-stripe-payments-emails`.
 7. FAQ/content management and grounded AI chatbot.
 8. Legal placeholders, accessibility, tests and deployment readiness.
 
