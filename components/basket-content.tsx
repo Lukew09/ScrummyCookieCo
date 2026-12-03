@@ -8,7 +8,7 @@ import type { CookieProduct } from "@/lib/products";
 
 const gbp = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
 
-export function BasketContent({ products, dealTiers }: { products: CookieProduct[]; dealTiers: DealTier[] }) {
+export function BasketContent({ products, dealTiers, largeOrderThreshold }: { products: CookieProduct[]; dealTiers: DealTier[]; largeOrderThreshold: number }) {
   const { items, hydrated, setQuantity, removeItem } = useCart();
   const productMap = useMemo(() => new Map(products.map((product) => [product.slug, product])), [products]);
   const validItems = items.flatMap((item) => {
@@ -18,7 +18,7 @@ export function BasketContent({ products, dealTiers }: { products: CookieProduct
   const pricedItems = validItems.filter((item) => typeof item.product.pricePence === "number");
   const allPricesKnown = pricedItems.length === validItems.length;
   const pricedSubtotalPence = pricedItems.reduce((sum, item) => sum + item.product.pricePence! * item.quantity, 0);
-  const itemCount = validItems.reduce((sum, item) => sum + item.quantity, 0);
+  const itemCount = validItems.reduce((sum, item) => sum + item.quantity, 0);\n  const isLargeOrder = itemCount >= largeOrderThreshold;
   const calculation = allPricesKnown ? calculateCookieDeals(validItems.map(({ product, quantity }) => ({
     slug: product.slug, quantity, unitPricePence: product.pricePence!, excludeFromDeals: product.excludeFromDeals,
   })), dealTiers) : null;
@@ -27,7 +27,7 @@ export function BasketContent({ products, dealTiers }: { products: CookieProduct
   if (validItems.length === 0) return <div className="rounded-3xl border border-[var(--line)] bg-[var(--paper)] px-6 py-14 text-center">
     <p className="font-serif text-3xl">Your basket is taking a little break.</p>
     <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[var(--chocolate-soft)]">There&apos;s nothing in it just yet. Explore the cookie collection to add something.</p>
-    <Link className="mt-7 inline-flex rounded-full bg-[var(--chocolate)] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white" href="/shop">Browse cookies</Link>
+    <Link className="contrast-button mt-7 inline-flex rounded-full px-6 py-3 text-xs font-bold uppercase tracking-wider" href="/shop">Browse cookies</Link>
   </div>;
 
   return <div className="grid gap-10 lg:grid-cols-[1.4fr_0.8fr]">
@@ -44,7 +44,7 @@ export function BasketContent({ products, dealTiers }: { products: CookieProduct
       </div>
     </article>)}</div>
     <aside className="h-fit rounded-3xl bg-[var(--cream-deep)] p-6 sm:p-8"><p className="eyebrow">Basket summary</p><h2 className="mt-2 font-serif text-3xl">Your selection</h2>
-      <div className="mt-6 flex justify-between border-b border-[var(--line)] pb-4 text-sm"><span>Items</span><strong>{itemCount}</strong></div>
+      {isLargeOrder && <div role="status" className="mt-5 rounded-xl border border-[var(--biscuit)] bg-white p-4 text-sm leading-6 text-[var(--scrummy-navy)]"><strong className="block">A little extra time may be needed</strong><p className="mt-1">Your order can still be placed successfully. For orders of {largeOrderThreshold} cookies or more, the owner may contact you to agree a suitable collection date. Larger orders may require additional preparation time.</p></div>}\n      <div className="mt-6 flex justify-between border-b border-[var(--line)] pb-4 text-sm"><span>Items</span><strong>{itemCount}</strong></div>
       <div className="flex justify-between py-3 text-sm"><span>Subtotal</span><strong>{gbp.format(pricedSubtotalPence / 100)}</strong></div>
       {calculation && calculation.discountPence > 0 && <div className="flex justify-between border-t border-[var(--line)] py-3 text-sm text-green-800"><span>Multi-buy savings</span><strong>−{gbp.format(calculation.discountPence / 100)}</strong></div>}
       <div className="flex justify-between border-t border-[var(--line)] py-4 text-sm"><span>{allPricesKnown ? "Estimated total" : "Total to be confirmed"}</span><strong>{allPricesKnown && calculation ? gbp.format(calculation.totalPence / 100) : "To be confirmed"}</strong></div>
