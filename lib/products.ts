@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 export type CookieProduct = {
  id?: string; slug: string; name: string; shortDescription: string; description: string;
- category: "Signature" | "Indulgent" | "Seasonal"; imageClass: string; imageAlt: string;
+ category: "Signature" | "Indulgent" | "Seasonal"; imageClass: string; imageAlt: string; imageDataUrl?: string | null;
  featured: boolean; pricePence?: number | null; excludeFromDeals?: boolean; ingredients?: string | null;
  allergenInfo?: string | null; isPublished?: boolean; isArchived?: boolean;
 };
@@ -10,7 +10,7 @@ export const demoProducts: CookieProduct[] = [
  {slug:"demo-cookie-two",name:"Demo Cookie Two",shortDescription:"A placeholder for a more indulgent creation.",description:"Sample catalogue copy. Replace with the confirmed product description before launch.",category:"Indulgent",imageClass:"cookie-photo-two",imageAlt:"Placeholder photograph for demo cookie two",featured:true,isPublished:true,excludeFromDeals:false},
  {slug:"demo-cookie-three",name:"Demo Cookie Three",shortDescription:"A placeholder for a seasonal idea.",description:"Sample catalogue copy. Replace with an approved description before launch.",category:"Seasonal",imageClass:"cookie-photo-three",imageAlt:"Placeholder photograph for demo cookie three",featured:true,isPublished:true,excludeFromDeals:false},
 ];
-function mapProduct(p:{id:string;slug:string;name:string;shortDescription:string;description:string;category:string;imageClass:string;imageAlt:string;featured:boolean;pricePence:number|null;excludeFromDeals:boolean;ingredients:string|null;allergenInfo:string|null;isPublished:boolean;isArchived:boolean}):CookieProduct{
+function mapProduct(p:{id:string;slug:string;name:string;shortDescription:string;description:string;category:string;imageClass:string;imageAlt:string;imageDataUrl:string|null;featured:boolean;pricePence:number|null;excludeFromDeals:boolean;ingredients:string|null;allergenInfo:string|null;isPublished:boolean;isArchived:boolean}):CookieProduct{
  const category=["Signature","Indulgent","Seasonal"].includes(p.category)?p.category as CookieProduct["category"]:"Signature";
  return {...p,category};
 }
