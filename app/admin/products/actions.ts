@@ -19,7 +19,8 @@ const schema = z.object({
   excludeFromDeals: z.string().optional(),
   pricePence: z.string().optional().refine((value) => !value?.trim() || /^\d+$/.test(value.trim()), "Enter the price as whole pence.").refine((value) => !value?.trim() || Number(value) <= 1_000_000, "The maximum price is £10,000."),
   ingredients: z.string().max(3000).optional(),
-  allergenInfo: z.string().max(2000).optional(),\n  imageDataUrl: z.string().optional().refine((value) => !value || /^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value), "Choose a valid JPEG, PNG or WebP image.").refine((value) => !value || value.length <= 5_600_000, "Images must be 4 MB or smaller."),
+  allergenInfo: z.string().max(2000).optional(),
+  imageDataUrl: z.string().optional().refine((value) => !value || /^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value), "Choose a valid JPEG, PNG or WebP image.").refine((value) => !value || value.length <= 5_600_000, "Images must be 4 MB or smaller."),
 });
 
 export type ProductFormState = { fieldErrors?: Record<string, string[] | undefined>; formError?: string };
