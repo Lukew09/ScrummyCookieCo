@@ -18,7 +18,8 @@ export function BasketContent({ products, dealTiers, largeOrderThreshold }: { pr
   const pricedItems = validItems.filter((item) => typeof item.product.pricePence === "number");
   const allPricesKnown = pricedItems.length === validItems.length;
   const pricedSubtotalPence = pricedItems.reduce((sum, item) => sum + item.product.pricePence! * item.quantity, 0);
-  const itemCount = validItems.reduce((sum, item) => sum + item.quantity, 0);\n  const isLargeOrder = itemCount >= largeOrderThreshold;
+  const itemCount = validItems.reduce((sum, item) => sum + item.quantity, 0);
+  const isLargeOrder = itemCount >= largeOrderThreshold;
   const calculation = allPricesKnown ? calculateCookieDeals(validItems.map(({ product, quantity }) => ({
     slug: product.slug, quantity, unitPricePence: product.pricePence!, excludeFromDeals: product.excludeFromDeals,
   })), dealTiers) : null;
@@ -44,7 +45,8 @@ export function BasketContent({ products, dealTiers, largeOrderThreshold }: { pr
       </div>
     </article>)}</div>
     <aside className="h-fit rounded-3xl bg-[var(--cream-deep)] p-6 sm:p-8"><p className="eyebrow">Basket summary</p><h2 className="mt-2 font-serif text-3xl">Your selection</h2>
-      {isLargeOrder && <div role="status" className="mt-5 rounded-xl border border-[var(--biscuit)] bg-white p-4 text-sm leading-6 text-[var(--scrummy-navy)]"><strong className="block">A little extra time may be needed</strong><p className="mt-1">Your order can still be placed successfully. For orders of {largeOrderThreshold} cookies or more, the owner may contact you to agree a suitable collection date. Larger orders may require additional preparation time.</p></div>}\n      <div className="mt-6 flex justify-between border-b border-[var(--line)] pb-4 text-sm"><span>Items</span><strong>{itemCount}</strong></div>
+      {isLargeOrder && <div role="status" className="mt-5 rounded-xl border border-[var(--biscuit)] bg-white p-4 text-sm leading-6 text-[var(--scrummy-navy)]"><strong className="block">A little extra time may be needed</strong><p className="mt-1">Your order can still be placed successfully. For orders of {largeOrderThreshold} cookies or more, the owner may contact you to agree a suitable collection date. Larger orders may require additional preparation time.</p></div>}
+      <div className="mt-6 flex justify-between border-b border-[var(--line)] pb-4 text-sm"><span>Items</span><strong>{itemCount}</strong></div>
       <div className="flex justify-between py-3 text-sm"><span>Subtotal</span><strong>{gbp.format(pricedSubtotalPence / 100)}</strong></div>
       {calculation && calculation.discountPence > 0 && <div className="flex justify-between border-t border-[var(--line)] py-3 text-sm text-green-800"><span>Multi-buy savings</span><strong>−{gbp.format(calculation.discountPence / 100)}</strong></div>}
       <div className="flex justify-between border-t border-[var(--line)] py-4 text-sm"><span>{allPricesKnown ? "Estimated total" : "Total to be confirmed"}</span><strong>{allPricesKnown && calculation ? gbp.format(calculation.totalPence / 100) : "To be confirmed"}</strong></div>
