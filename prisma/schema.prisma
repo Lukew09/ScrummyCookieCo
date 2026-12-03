@@ -42,6 +42,12 @@ enum EmailOutboxType {
   BUSINESS_NOTIFICATION
 }
 
+enum DealDiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+  ROUND_DOWN
+}
+
 model AdminUser {
   id           String    @id @default(cuid())
   email        String    @unique
@@ -77,12 +83,15 @@ model Product {
 }
 
 model DealTier {
-  id              String   @id @default(cuid())
-  minQuantity     Int      @unique
-  discountPercent Int
-  isActive        Boolean  @default(true)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id                     String          @id @default(cuid())
+  minQuantity            Int             @unique
+  discountType           DealDiscountType @default(PERCENTAGE)
+  discountPercent        Int             @default(0)
+  discountAmountPence    Int             @default(0)
+  roundingIncrementPence Int             @default(100)
+  isActive               Boolean         @default(true)
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
 
   @@index([isActive, minQuantity])
 }
