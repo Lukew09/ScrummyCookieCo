@@ -59,7 +59,7 @@ export function calculateCookieDeals(lines: DealLine[], configuredTiers: DealTie
     return Number.isInteger(tier.discountPercent) && (tier.discountPercent ?? 0) > 0 && (tier.discountPercent ?? 0) <= 100;
   }).sort((a, b) => b.minQuantity - a.minQuantity);
 
-  let remaining = [...eligibleUnits];
+  const remaining = [...eligibleUnits];
   let discountPence = 0;
   const bundles: DealBundle[] = [];
   for (const tier of tiers) {
