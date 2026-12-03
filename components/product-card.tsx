@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { AddToBasketButton } from "@/components/add-to-basket-button";
 import type { CookieProduct } from "@/lib/products";
 
@@ -7,7 +8,7 @@ export function ProductCard({ product }: { product: CookieProduct }) {
     <article className="lift-on-hover group">
       <Link aria-label={`View ${product.name}`} className="block" href={`/shop/${product.slug}`}>
         <div className="relative aspect-[4/4.5] overflow-hidden rounded-[1.6rem] border border-[var(--line)] bg-[var(--blush-pink)]">
-          {product.imageDataUrl ? <img src={product.imageDataUrl} alt={product.imageAlt} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" /> : <div aria-label={product.imageAlt} className={`photo-placeholder h-full w-full transition-transform duration-500 group-hover:scale-[1.04] ${product.imageClass}`} role="img" />}
+          {product.imageDataUrl ? <Image src={product.imageDataUrl} alt={product.imageAlt} fill unoptimized sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" /> : <div aria-label={product.imageAlt} className={`photo-placeholder h-full w-full transition-transform duration-500 group-hover:scale-[1.04] ${product.imageClass}`} role="img" />}
           {!product.imageDataUrl && <span className="absolute left-4 top-4 rounded-full bg-[var(--vanilla-cream)]/95 px-3 py-1.5 font-[var(--font-heading)] text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-[var(--scrummy-navy)]">Demo preview</span>}
           <span className="absolute bottom-4 right-4 rounded-full bg-[var(--scrummy-navy)] px-4 py-2 font-[var(--font-heading)] text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-white">View details ↗</span>
         </div>
