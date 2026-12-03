@@ -3,7 +3,7 @@ import { CartIndicator } from "@/components/cart-indicator";
 
 function PrimaryLogo() {
   return (
-    <svg aria-hidden="true" className="h-[76px] w-[76px] shrink-0 sm:h-[94px] sm:w-[94px] lg:h-[104px] lg:w-[104px]" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg className="block h-[76px] w-[76px] shrink-0 sm:h-[94px] sm:w-[94px] lg:h-[104px] lg:w-[104px]" width="104" height="104" viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <path id="scrummy-logo-top" d="M 31 108 A 79 79 0 0 1 189 108" />
         <path id="scrummy-logo-bottom" d="M 35 133 A 77 77 0 0 0 185 133" />
@@ -42,7 +42,7 @@ export function SiteHeader() {
         FRESHLY BAKED, ALWAYS SCRUMMY <span className="brand-heart ml-2">♥</span>
       </div>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:gap-6 sm:px-8 lg:px-12">
-        <Link aria-label="Scrummy Cookie Co. home" className="group flex shrink-0 items-center justify-center rounded-full transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--dusty-pink)]" href="/">
+        <Link aria-label="Scrummy Cookie Co. home" className="group flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full transition-transform sm:h-[94px] sm:w-[94px] lg:h-[104px] lg:w-[104px] hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--dusty-pink)]" href="/">
           <span className="sr-only">Scrummy Cookie Co. home</span>
           <PrimaryLogo />
         </Link>
