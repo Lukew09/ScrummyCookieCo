@@ -59,11 +59,13 @@ test("applies a fixed cash discount to each qualifying bundle", () => {
 });
 
 test("rounds each qualifying bundle down to the nearest pound", () => {
-  const result = calculateCookieDeals([{ slug: "cookie", quantity: 4, unitPricePence: 275 }],
-    [{ minQuantity: 4, discountType: "ROUND_DOWN", roundingIncrementPence: 100 }]);
-  assert.equal(result.subtotalPence, 1100);
-  assert.equal(result.discountPence, 100);
-  assert.equal(result.totalPence, 1000);
+  const result = calculateCookieDeals([
+    { slug: "cookie-a", quantity: 2, unitPricePence: 275 },
+    { slug: "cookie-b", quantity: 2, unitPricePence: 300 },
+  ], [{ minQuantity: 4, discountType: "ROUND_DOWN", roundingIncrementPence: 100 }]);
+  assert.equal(result.subtotalPence, 1150);
+  assert.equal(result.discountPence, 50);
+  assert.equal(result.totalPence, 1100);
 });
 
 test("rounds each qualifying bundle down to the nearest ten pounds", () => {
