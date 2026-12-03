@@ -56,6 +56,6 @@ export default async function AdminDealsPage({ searchParams }: Props) {
           <form action={deleteDealTierAction} className="mt-3 text-right"><input type="hidden" name="id" value={tier.id} /><button className="text-xs font-semibold text-red-700 underline">Delete deal</button></form>
         </article>)}</div>}
     </section>
-    <aside className="mt-8 rounded-2xl bg-[var(--cream-deep)] p-5 text-sm leading-6"><strong>How deals are calculated</strong><p className="mt-2">Each qualifying bundle is calculated separately. For example, a 4-cookie bundle costing £11.00 with round down set to £1.00 becomes £10.00. A fixed £1.50 deal deducts £1.50 from each qualifying bundle. The largest quantity tier is applied first, followed by smaller tiers for remaining cookies. Excluded products do not count towards quantities or receive discounts.</p></aside>
+    <aside className="mt-8 rounded-2xl bg-[var(--cream-deep)] p-5 text-sm leading-6"><strong>How deals are calculated</strong><p className="mt-2">Each qualifying bundle is calculated separately. For example, a 4-cookie bundle costing £11.50 with round down set to £1.00 becomes £11.00. A fixed £1.50 deal deducts £1.50 from each qualifying bundle. The largest quantity tier is applied first, followed by smaller tiers for remaining cookies. Excluded products do not count towards quantities or receive discounts.</p></aside>
   </div></main>;
 }
