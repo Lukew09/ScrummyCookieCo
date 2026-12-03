@@ -42,7 +42,14 @@ export async function dispatchOrderEmails(orderId: string) {
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({ from, to: [message.recipient], subject: heading, text: body, html }),
       });
-      if (!response.ok) throw new Error(`Email provider returned ${response.status}`);
+
+      if (!response.ok) {
+        const responseBody = await response.text();
+        throw new Error(
+          `Email provider returned ${response.status}: ${responseBody.slice(0, 1000)}`,
+        );
+      }
+
       await prisma.emailOutbox.update({ where: { id: message.id }, data: { status: "SENT", sentAt: new Date(), attempts: { increment: 1 }, lastError: null } });
     } catch (error) {
       console.error("Unable to send order email.", error);
