@@ -9,7 +9,10 @@ import { requireAdmin } from "@/lib/auth";
 const dealSchema = z.object({
   id: z.string().optional(),
   minQuantity: z.coerce.number().int().min(2, "A deal must include at least 2 cookies.").max(100, "Maximum bundle size is 100 cookies."),
-  discountPercent: z.coerce.number().int().min(1, "Discount must be at least 1%.").max(90, "Discount cannot exceed 90%."),
+  discountType: z.enum(["PERCENTAGE", "FIXED_AMOUNT", "ROUND_DOWN"]),
+  discountPercent: z.coerce.number().int().min(1).max(90).default(5),
+  discountAmountPounds: z.coerce.number().positive().max(1000).default(1),
+  roundingIncrementPounds: z.coerce.number().positive().max(10000).default(1),
   isActive: z.string().optional(),
 });
 
@@ -17,10 +20,18 @@ export async function saveDealTierAction(fd: FormData) {
   await requireAdmin();
   const parsed = dealSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) redirect("/admin/deals?error=details");
-  const { id, minQuantity, discountPercent, isActive } = parsed.data;
+  const { id, minQuantity, discountType, discountPercent, discountAmountPounds, roundingIncrementPounds, isActive } = parsed.data;
+  const data = {
+    minQuantity,
+    discountType,
+    discountPercent: discountType === "PERCENTAGE" ? discountPercent : 0,
+    discountAmountPence: discountType === "FIXED_AMOUNT" ? Math.round(discountAmountPounds * 100) : 0,
+    roundingIncrementPence: discountType === "ROUND_DOWN" ? Math.round(roundingIncrementPounds * 100) : 100,
+    isActive: isActive === "on",
+  };
   try {
-    if (id) await prisma.dealTier.update({ where: { id }, data: { minQuantity, discountPercent, isActive: isActive === "on" } });
-    else await prisma.dealTier.create({ data: { minQuantity, discountPercent, isActive: isActive === "on" } });
+    if (id) await prisma.dealTier.update({ where: { id }, data });
+    else await prisma.dealTier.create({ data });
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") redirect("/admin/deals?error=duplicate");
     console.error("Unable to save cookie deal.", error);
