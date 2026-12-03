@@ -110,7 +110,7 @@ export async function POST(request: Request) {
       let totalPence: number | null = null;
       let discountPence = 0;
       if (allPricesKnown) {
-        const tiers = await tx.dealTier.findMany({ where: { isActive: true }, orderBy: { minQuantity: "desc" }, select: { minQuantity: true, discountPercent: true } });
+        const tiers = await tx.dealTier.findMany({ where: { isActive: true }, orderBy: { minQuantity: "desc" }, select: { minQuantity: true, discountType: true, discountPercent: true, discountAmountPence: true, roundingIncrementPence: true } });
         const pricing = calculateCookieDeals(requested.map((item) => {
           const product = bySlug.get(item.slug)!;
           return { slug: product.slug, quantity: item.quantity, unitPricePence: product.pricePence!, excludeFromDeals: product.excludeFromDeals };
