@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type { CollectionPaymentMethod } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import { MAX_CART_ITEMS, MAX_ITEM_QUANTITY } from "@/lib/cart";
 import { prisma } from "@/lib/prisma";
@@ -90,6 +91,9 @@ export async function POST(request: Request) {
   if (body.paymentMethod !== "CASH" && body.paymentMethod !== "CARD") {
     return NextResponse.json({ message: "Please choose cash or card payment on collection." }, { status: 400 });
   }
+  // Narrow the untrusted request value before entering the transaction callback.
+  const paymentMethod: CollectionPaymentMethod = body.paymentMethod === "CASH" ? "CASH" : "CARD";
+  const itemCount = requested.reduce((sum, item) => sum + item.quantity, 0);
 
   const customerName = customer.name.trim();
   const customerEmail = customer.email.trim().toLowerCase();
@@ -132,7 +136,7 @@ export async function POST(request: Request) {
           comments: typeof customer.comments === "string" ? customer.comments.trim() || null : null,
           status: "PENDING_REVIEW",
           paymentStatus: "UNPAID",
-          paymentMethod: body.paymentMethod,
+          paymentMethod,
           totalPence,
           isDemo: false,
           collectionSlotId: body.collectionSlotId as string,
@@ -143,7 +147,7 @@ export async function POST(request: Request) {
             }),
           },
         },
-        select: { id: true, orderNumber: true, totalPence: true, items: { select: { quantity: true } } },
+        select: { id: true, orderNumber: true, totalPence: true },
       });
       await tx.emailOutbox.createMany({
         data: [
@@ -159,10 +163,10 @@ export async function POST(request: Request) {
     return NextResponse.json({
       orderCreated: true,
       orderNumber: order.orderNumber,
-      itemCount: order.items.reduce((sum, item) => sum + item.quantity, 0),
+      itemCount,
       totalPence: order.totalPence,
       paymentStatus: "UNPAID",
-      message: `Thank you! Order ${order.orderNumber} has been placed and your collection space is reserved. Payment is due upon collection by ${body.paymentMethod === "CASH" ? "cash" : "card"}. Secure online payments are coming soon.`,
+      message: `Thank you! Order ${order.orderNumber} has been placed and your collection space is reserved. Payment is due upon collection by ${paymentMethod === "CASH" ? "cash" : "card"}. Secure online payments are coming soon.`,
     });
   } catch (error) {
     if (error instanceof Error && error.message === "COLLECTION_SLOT_UNAVAILABLE") {
