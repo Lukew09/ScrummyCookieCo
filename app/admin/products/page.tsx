@@ -28,7 +28,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
               {!product.isArchived && <button name="action" value="archive" className="text-xs underline">Archive</button>}
               {product.isArchived && <button name="action" value="restore" className="text-xs underline">Restore</button>}
             </form></div>
-          <div className="mt-4 border-t pt-4"><ProductForm product={{ id: product.id, name: product.name, slug: product.slug, shortDescription: product.shortDescription, description: product.description, category: product.category, imageClass: product.imageClass, imageAlt: product.imageAlt, featured: product.featured, pricePence: product.pricePence, excludeFromDeals: product.excludeFromDeals, ingredients: product.ingredients, allergenInfo: product.allergenInfo }} /></div>
+          <div className="mt-4 border-t pt-4"><ProductForm product={{ id: product.id, name: product.name, slug: product.slug, shortDescription: product.shortDescription, description: product.description, category: product.category, imageClass: product.imageClass, imageAlt: product.imageAlt, imageDataUrl: product.imageDataUrl, featured: product.featured, pricePence: product.pricePence, excludeFromDeals: product.excludeFromDeals, ingredients: product.ingredients, allergenInfo: product.allergenInfo }} /></div>
         </article>)}</div>}
     </section>
   </div></main>;
