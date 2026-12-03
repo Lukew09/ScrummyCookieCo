@@ -7,40 +7,12 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum AdminRole {
-  OWNER
-  ADMIN
-}
-
-enum OrderStatus {
-  PENDING_REVIEW
-  CONFIRMED
-  FULFILLED
-  CANCELLED
-  EXPIRED
-}
-
-enum PaymentStatus {
-  UNPAID
-  PAID
-  REFUNDED
-}
-
-enum CollectionPaymentMethod {
-  CASH
-  CARD
-}
-
-enum EmailOutboxStatus {
-  PENDING
-  SENT
-  FAILED
-}
-
-enum EmailOutboxType {
-  CUSTOMER_CONFIRMATION
-  BUSINESS_NOTIFICATION
-}
+enum AdminRole { OWNER ADMIN }
+enum OrderStatus { PENDING_REVIEW CONFIRMED FULFILLED CANCELLED EXPIRED }
+enum PaymentStatus { UNPAID PAID REFUNDED }
+enum CollectionPaymentMethod { CASH CARD }
+enum EmailOutboxStatus { PENDING SENT FAILED }
+enum EmailOutboxType { CUSTOMER_CONFIRMATION BUSINESS_NOTIFICATION }
 
 model AdminUser {
   id           String    @id @default(cuid())
@@ -64,6 +36,7 @@ model Product {
   imageAlt         String
   featured         Boolean     @default(false)
   pricePence       Int?
+  excludeFromDeals Boolean     @default(false)
   ingredients      String?     @db.Text
   allergenInfo     String?     @db.Text
   isPublished      Boolean     @default(false)
@@ -73,6 +46,17 @@ model Product {
   updatedAt        DateTime    @updatedAt
 
   @@index([isPublished, isArchived])
+}
+
+model DealTier {
+  id              String   @id @default(cuid())
+  minQuantity     Int      @unique
+  discountPercent Int
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([isActive, minQuantity])
 }
 
 model Faq {
@@ -121,18 +105,19 @@ model Order {
   orderNumber      String         @unique
   customerName     String
   customerEmail    String
-  comments          String?        @db.Text
-  status            OrderStatus    @default(PENDING_REVIEW)
-  paymentStatus     PaymentStatus  @default(UNPAID)
-  paymentMethod     CollectionPaymentMethod?
-  totalPence        Int?
-  isDemo            Boolean        @default(true)
-  collectionSlotId  String?
-  collectionSlot    CollectionSlot? @relation(fields: [collectionSlotId], references: [id], onDelete: SetNull)
-  items             OrderItem[]
-  emailOutbox       EmailOutbox[]
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
+  comments         String?        @db.Text
+  status           OrderStatus    @default(PENDING_REVIEW)
+  paymentStatus    PaymentStatus  @default(UNPAID)
+  paymentMethod    CollectionPaymentMethod?
+  totalPence       Int?
+  discountPence    Int            @default(0)
+  isDemo           Boolean        @default(true)
+  collectionSlotId String?
+  collectionSlot  CollectionSlot? @relation(fields: [collectionSlotId], references: [id], onDelete: SetNull)
+  items            OrderItem[]
+  emailOutbox      EmailOutbox[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
 
   @@index([status, createdAt])
   @@index([collectionSlotId])
