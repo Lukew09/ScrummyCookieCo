@@ -7,7 +7,34 @@ const requestSchema = z.object({
   messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(1000) })).min(1).max(8),
 });
 
+// Lightweight per-process protection for development and single-instance deployments.
+// Use a shared rate-limit store before deploying to multiple serverless instances.
+const WINDOW_MS = 60_000;
+const MAX_REQUESTS = 12;
+const requestCounts = new Map<string, { count: number; resetAt: number }>();
+
+function isRateLimited(request: NextRequest) {
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  const clientKey = forwardedFor?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
+  const now = Date.now();
+  const current = requestCounts.get(clientKey);
+  if (!current || current.resetAt <= now) {
+    requestCounts.set(clientKey, { count: 1, resetAt: now + WINDOW_MS });
+    if (requestCounts.size > 5000) {
+      for (const [key, value] of requestCounts) if (value.resetAt <= now) requestCounts.delete(key);
+    }
+    return false;
+  }
+  if (current.count >= MAX_REQUESTS) return true;
+  current.count += 1;
+  return false;
+}
+
 export async function POST(request: NextRequest) {
+  if (isRateLimited(request)) {
+    return NextResponse.json({ error: "You've sent several messages in a short time. Please wait a moment and try again." }, { status: 429, headers: { "Cache-Control": "no-store" } });
+  }
+
   let payload: unknown;
   try { payload = await request.json(); } catch { return NextResponse.json({ error: "Please send a valid message." }, { status: 400 }); }
   const parsed = requestSchema.safeParse(payload);
@@ -25,7 +52,7 @@ export async function POST(request: NextRequest) {
       ...faqs.map(item => `FAQ: ${item.question}\nApproved answer: ${item.answer}`),
       ...content.map(item => `Approved business information — ${item.title}:\n${item.body}`),
     ].join("\n\n").slice(0, 24000);
-    if (!knowledge.trim()) return NextResponse.json({ answer: "I’m sorry, the business hasn’t published enough information for me to answer that yet. Please contact Scrummy Cookie Co. directly." });
+    if (!knowledge.trim()) return NextResponse.json({ answer: "I’m sorry, the business hasn’t published enough information for me to answer that yet. Please contact Scrummy Cookie Co. directly." }, { headers: { "Cache-Control": "no-store" } });
 
     const messages = parsed.data.messages.map(message => ({ role: message.role, content: message.content }));
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -50,7 +77,7 @@ export async function POST(request: NextRequest) {
     const data = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
     const answer = data.choices?.[0]?.message?.content?.trim();
     if (!answer) return NextResponse.json({ error: "I couldn't prepare an answer just now. Please try again." }, { status: 502 });
-    return NextResponse.json({ answer });
+    return NextResponse.json({ answer }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Support chat request failed", error);
     return NextResponse.json({ error: "The assistant is temporarily unavailable. Please try again later." }, { status: 502 });
