@@ -51,7 +51,7 @@ export function BasketContent({ products, dealTiers }: { products: CookieProduct
       {calculation && calculation.bundles.length > 0 && <div className="rounded-xl bg-white/70 p-3 text-xs leading-5"><strong>You’ve unlocked:</strong>{calculation.bundles.map((bundle) => <p key={bundle.minQuantity}>{bundle.bundleCount} × {bundle.minQuantity}-cookie deal ({bundle.discountType === "PERCENTAGE" ? `${bundle.discountValue}% off` : bundle.discountType === "FIXED_AMOUNT" ? `£${(bundle.discountValue / 100).toFixed(2)} off per bundle` : `rounded down to £${(bundle.discountValue / 100).toFixed(2)}`})</p>)}</div>}
       {!allPricesKnown && <p className="mt-2 text-xs leading-5 text-[var(--chocolate-soft)]">One or more products still need a confirmed price. Your final total and any applicable savings will be confirmed once all prices are set.</p>}
       <p className="mt-3 text-xs leading-5 text-[var(--chocolate-soft)]">Multi-buy deals combine eligible flavours. Some premium or seasonal cookies may be excluded.</p>
-      <Link className="mt-6 inline-flex w-full justify-center rounded-full bg-[var(--chocolate)] px-6 py-4 text-[0.68rem] font-bold uppercase tracking-wider text-white transition-colors hover:bg-[var(--caramel)]" href="/checkout">Continue to checkout</Link>
+      <Link className="button-primary mt-6 inline-flex w-full justify-center rounded-full px-6 py-4 text-[0.68rem] font-bold uppercase tracking-wider transition-colors" href="/checkout">Continue to checkout</Link>
     </aside>
   </div>;
 }
