@@ -4,7 +4,7 @@ A premium, modern storefront for a UK artisan cookie business, built incremental
 
 ## Current progress
 
-**Stage 7 — FAQ, content management and grounded customer-support chatbot.** This branch is based on the owner-tested Stage 7 branch and retains the pay-on-collection, collection scheduling, order management and Resend email functionality.
+**Stage 7.6 — fixes and additional functionality.** This branch adds device photo uploads, improved storefront contrast and a configurable large-order notice, while retaining Stage 7.5 functionality. This branch is based on the owner-tested Stage 7 branch and retains the pay-on-collection, collection scheduling, order management and Resend email functionality.
 
 ### Cookie bundle deals
 
@@ -53,7 +53,7 @@ A premium, modern storefront for a UK artisan cookie business, built incremental
 - Fredoka headings, Poppins body copy and Caveat handwritten accents.
 - “Freshly Baked, Always Scrummy.”
 
-## Pay on collection
+## Stage 7.6 additions\n\n- Admin product forms accept JPEG, PNG and WebP images from the device photo library or camera (maximum 4 MB). Image data is stored in PostgreSQL with the product rather than requiring a separate image-hosting account.\n- Admins configure the large-order threshold at `/admin/order-settings`; the default is 24 cookies. Customers see an accessible notice when their basket reaches the threshold.\n- Footer Instagram link, homepage copy refinement and improved button contrast.\n- After pulling this branch, run `npm run db:generate` and `npm run db:push` to add the `Product.imageDataUrl` field.\n\n## Pay on collection
 
 Customers choose cash or card payment on collection. Orders start unpaid, and admins record payment received before fulfilment. Customer and business notifications are sent through the Resend email outbox. Until a sending domain is verified, Resend account restrictions may limit recipients.
 
