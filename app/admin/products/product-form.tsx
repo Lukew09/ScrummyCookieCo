@@ -44,7 +44,7 @@ export function ProductForm({ product }: { product?: ProductValues }) {
     <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="featured" defaultChecked={product?.featured} /> Featured product</label>
     <label className="flex items-start gap-2 rounded-xl bg-[var(--cream-deep)] p-3 text-sm sm:col-span-2">
       <input className="mt-1" type="checkbox" name="excludeFromDeals" defaultChecked={product?.excludeFromDeals} />
-      <span><strong>Exclude from multi-buy deals</strong><span className="mt-1 block text-xs text-[var(--chocolate-soft)]">Use this for premium or seasonal cookies. Their quantities won't count towards bundle deals and they won't receive a discount.</span></span>
+      <span><strong>Exclude from multi-buy deals</strong><span className="mt-1 block text-xs text-[var(--chocolate-soft)]">Use this for premium or seasonal cookies. Their quantities won&apos;t count towards bundle deals and they won&apos;t receive a discount.</span></span>
     </label>
     <div className="sm:col-span-2"><label htmlFor={`description-${formKey}`} className="eyebrow mb-2 block">Description *</label>
       <textarea id={`description-${formKey}`} name="description" defaultValue={product?.description} required minLength={10} maxLength={3000} rows={3} aria-invalid={Boolean(state.fieldErrors?.description?.length)} className="w-full rounded-xl border border-[var(--line)] p-3 text-sm" />
