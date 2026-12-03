@@ -47,6 +47,7 @@ export function SiteHeader() {
           <PrimaryLogo />
         </Link>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-4 sm:gap-7 lg:gap-10">
+          <Link href="/faq" className="text-xs font-semibold hover:underline">FAQs</Link>
           <div className="shrink-0"><CartIndicator /></div>
         </div>
       </div>
