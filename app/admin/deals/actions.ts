@@ -10,10 +10,20 @@ const dealSchema = z.object({
   id: z.string().optional(),
   minQuantity: z.coerce.number().int().min(2, "A deal must include at least 2 cookies.").max(100, "Maximum bundle size is 100 cookies."),
   discountType: z.enum(["PERCENTAGE", "FIXED_AMOUNT", "ROUND_DOWN"]),
-  discountPercent: z.coerce.number().int().min(1).max(90).default(5),
-  discountAmountPounds: z.coerce.number().positive().max(1000).default(1),
-  roundingIncrementPounds: z.coerce.number().positive().max(10000).default(1),
+  discountPercent: z.coerce.number().optional(),
+  discountAmountPounds: z.coerce.number().optional(),
+  roundingIncrementPounds: z.coerce.number().optional(),
   isActive: z.string().optional(),
+}).superRefine((value, ctx) => {
+  if (value.discountType === "PERCENTAGE" && (!Number.isInteger(value.discountPercent) || (value.discountPercent ?? 0) < 1 || (value.discountPercent ?? 0) > 90)) {
+    ctx.addIssue({ code: "custom", path: ["discountPercent"], message: "Choose a percentage between 1 and 90." });
+  }
+  if (value.discountType === "FIXED_AMOUNT" && (!Number.isFinite(value.discountAmountPounds) || (value.discountAmountPounds ?? 0) <= 0 || (value.discountAmountPounds ?? 0) > 1000)) {
+    ctx.addIssue({ code: "custom", path: ["discountAmountPounds"], message: "Choose a fixed discount greater than £0 and no more than £1,000." });
+  }
+  if (value.discountType === "ROUND_DOWN" && (!Number.isFinite(value.roundingIncrementPounds) || (value.roundingIncrementPounds ?? 0) <= 0 || (value.roundingIncrementPounds ?? 0) > 10000)) {
+    ctx.addIssue({ code: "custom", path: ["roundingIncrementPounds"], message: "Choose a rounding increment greater than £0 and no more than £10,000." });
+  }
 });
 
 export async function saveDealTierAction(fd: FormData) {
@@ -24,9 +34,9 @@ export async function saveDealTierAction(fd: FormData) {
   const data = {
     minQuantity,
     discountType,
-    discountPercent: discountType === "PERCENTAGE" ? discountPercent : 0,
-    discountAmountPence: discountType === "FIXED_AMOUNT" ? Math.round(discountAmountPounds * 100) : 0,
-    roundingIncrementPence: discountType === "ROUND_DOWN" ? Math.round(roundingIncrementPounds * 100) : 100,
+    discountPercent: discountType === "PERCENTAGE" ? discountPercent ?? 0 : 0,
+    discountAmountPence: discountType === "FIXED_AMOUNT" ? Math.round((discountAmountPounds ?? 0) * 100) : 0,
+    roundingIncrementPence: discountType === "ROUND_DOWN" ? Math.round((roundingIncrementPounds ?? 0) * 100) : 100,
     isActive: isActive === "on",
   };
   try {
