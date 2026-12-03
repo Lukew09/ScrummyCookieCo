@@ -3,7 +3,8 @@ import {BasketContent} from "@/components/basket-content";
 import {SiteFooter} from "@/components/site-footer";
 import {SiteHeader} from "@/components/site-header";
 import {getProducts} from "@/lib/products";
-import {getActiveDealTiers} from "@/lib/deal-tiers";\nimport {getLargeOrderThreshold} from "@/lib/order-settings";
+import {getActiveDealTiers} from "@/lib/deal-tiers";
+import {getLargeOrderThreshold} from "@/lib/order-settings";
 export const metadata:Metadata={title:"Your basket"};
 export const dynamic="force-dynamic";
 export default async function BasketPage(){
