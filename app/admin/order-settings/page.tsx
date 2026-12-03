@@ -17,7 +17,7 @@ export default async function AdminOrderSettingsPage({ searchParams }: Props) {
       <h1 className="display-heading mt-2 text-5xl">Order settings</h1>
       <section className="mt-8 rounded-3xl border border-[var(--line)] bg-[var(--paper)] p-6 sm:p-8">
         <h2 className="font-serif text-2xl">Large order notice</h2>
-        <p className="mt-3 text-sm leading-6 text-[var(--chocolate-soft)]">Choose the total number of cookies in a customer's basket that should trigger a message explaining that larger orders may need additional preparation time and that the owner may contact the customer to agree a collection date.</p>
+        <p className="mt-3 text-sm leading-6 text-[var(--chocolate-soft)]">Choose the total number of cookies in a customer&apos;s basket that should trigger a message explaining that larger orders may need additional preparation time and that the owner may contact the customer to agree a collection date.</p>
         {saved === "1" && <p role="status" className="mt-5 rounded-xl bg-green-50 p-3 text-sm text-green-900">Your large order threshold has been saved.</p>}
         {error && <p role="alert" className="mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-900">Enter a whole number between 1 and 1,000.</p>}
         <form action={saveLargeOrderThresholdAction} className="mt-6">
