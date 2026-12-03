@@ -157,3 +157,11 @@ button.button-primary:focus-visible {
   outline: 3px solid var(--biscuit);
   outline-offset: 3px;
 }
+
+
+/* Accessible contrast defaults for controls and secondary actions. */
+button:not([class*="text-"]):not(:disabled) { color: var(--scrummy-navy); }
+button:disabled { color: #555879; }
+a:focus-visible, button:focus-visible { outline-color: var(--biscuit); }
+.contrast-button { background: var(--scrummy-navy) !important; color: #fff !important; border: 1px solid var(--scrummy-navy) !important; }
+.contrast-button:hover { background: var(--dusty-pink) !important; color: var(--scrummy-navy) !important; border-color: var(--dusty-pink) !important; }
