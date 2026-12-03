@@ -68,6 +68,7 @@ model Product {
   category         String      @default("Signature")
   imageClass       String      @default("cookie-photo-one")
   imageAlt         String
+  imageDataUrl     String?     @db.Text
   featured         Boolean     @default(false)
   pricePence       Int?
   excludeFromDeals Boolean     @default(false)
