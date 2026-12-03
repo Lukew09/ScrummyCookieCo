@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useCart } from "@/components/cart-provider";
 import { calculateCookieDeals, type DealTier } from "@/lib/deals";
 import type { CookieProduct } from "@/lib/products";
@@ -10,6 +10,7 @@ const gbp = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" 
 
 export function BasketContent({ products, dealTiers, largeOrderThreshold }: { products: CookieProduct[]; dealTiers: DealTier[]; largeOrderThreshold: number }) {
   const { items, hydrated, setQuantity, removeItem } = useCart();
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
   const productMap = useMemo(() => new Map(products.map((product) => [product.slug, product])), [products]);
   const validItems = items.flatMap((item) => {
     const product = productMap.get(item.slug);
@@ -32,8 +33,9 @@ export function BasketContent({ products, dealTiers, largeOrderThreshold }: { pr
   </div>;
 
   return <div className="grid gap-10 lg:grid-cols-[1.4fr_0.8fr]">
+    {isLargeOrder && !noticeDismissed && <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrummy-navy)]/65 p-5" role="presentation"><section role="alertdialog" aria-modal="true" aria-labelledby="large-order-title" aria-describedby="large-order-description" className="w-full max-w-lg rounded-3xl bg-[var(--paper)] p-7 shadow-2xl sm:p-9"><p className="eyebrow">A quick note about larger orders</p><h2 id="large-order-title" className="mt-3 font-serif text-3xl">A little extra time may be needed.</h2><p id="large-order-description" className="mt-4 text-sm leading-7 text-[var(--chocolate-soft)]">Your order can still be placed successfully. For orders of {largeOrderThreshold} cookies or more, the owner may contact you to agree a suitable collection date. Larger orders may require additional preparation time.</p><button type="button" autoFocus onClick={() => setNoticeDismissed(true)} className="contrast-button mt-7 rounded-full px-6 py-3 text-xs font-bold uppercase tracking-wider">I understand</button></section></div>}
     <div className="space-y-4">{validItems.map(({ product, quantity }) => <article className="flex gap-4 rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-4 sm:gap-6 sm:p-5" key={product.slug}>
-      <div aria-label={product.imageAlt} className={`photo-placeholder h-28 w-24 shrink-0 rounded-xl sm:h-36 sm:w-32 ${product.imageClass}`} role="img" />
+      {product.imageDataUrl ? <img src={product.imageDataUrl} alt={product.imageAlt} className="h-28 w-24 shrink-0 rounded-xl object-cover sm:h-36 sm:w-32" /> : <div aria-label={product.imageAlt} className={`photo-placeholder h-28 w-24 shrink-0 rounded-xl sm:h-36 sm:w-32 ${product.imageClass}`} role="img" />}
       <div className="min-w-0 flex-1"><p className="eyebrow !text-[0.56rem]">{product.category}</p><h2 className="mt-1 font-serif text-xl">{product.name}</h2>
         <p className="mt-1 text-xs text-[var(--chocolate-soft)]">{typeof product.pricePence === "number" ? `${gbp.format(product.pricePence / 100)} each · ${gbp.format((product.pricePence * quantity) / 100)}` : "Price to be confirmed"}</p>
         {product.excludeFromDeals && <p className="mt-1 text-xs font-semibold text-[var(--chocolate-soft)]">Excluded from multi-buy deals</p>}
