@@ -131,3 +131,29 @@ hr { border-color: var(--line); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* High-contrast primary actions: keep button labels readable in every state. */
+.button-primary,
+a.button-primary,
+button.button-primary,
+[type="submit"].button-primary {
+  background-color: var(--scrummy-navy) !important;
+  border: 1px solid var(--scrummy-navy) !important;
+  color: #ffffff !important;
+  opacity: 1;
+  text-shadow: none;
+}
+.button-primary:hover,
+a.button-primary:hover,
+button.button-primary:hover,
+[type="submit"].button-primary:hover {
+  background-color: var(--dusty-pink) !important;
+  border-color: var(--dusty-pink) !important;
+  color: var(--scrummy-navy) !important;
+}
+.button-primary:focus-visible,
+a.button-primary:focus-visible,
+button.button-primary:focus-visible {
+  outline: 3px solid var(--biscuit);
+  outline-offset: 3px;
+}
