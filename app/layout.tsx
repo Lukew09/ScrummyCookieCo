@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { CartProvider } from "@/components/cart-provider";
-import { SupportChat } from "@/components/support-chat";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,7 +13,7 @@ export const viewport: Viewport = { themeColor: "#F8E9E7", width: "device-width"
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-GB">
-      <body><CartProvider>{children}<SupportChat /></CartProvider></body>
+      <body><CartProvider>{children}</CartProvider></body>
     </html>
   );
 }
