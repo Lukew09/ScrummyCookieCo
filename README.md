@@ -20,17 +20,15 @@ A premium, modern storefront for a UK artisan cookie business, built incremental
 
 - Admin-managed FAQs and named website content entries, with draft/published states.
 - A public FAQs page showing published information only.
-- A customer-facing support chat available throughout the public site, grounded only in published FAQ and content records.
-- Explicit fallback behaviour when the approved knowledge base cannot answer.
-- Extra caution for allergen, dietary, intolerance and food-safety questions.
+- A public FAQs page showing published information only.
 
-**Not yet production-ready:** complete owner-led testing, review legal/customer-facing content, and add production-grade shared rate limiting, abuse monitoring and privacy/retention review for the chatbot.
+The AI support chatbot has been removed to avoid third-party AI usage costs. Customers can continue to use the FAQs page and contact the business for further help.
 
 ## Requirements and setup
 
 - Node.js 20.9+, npm and PostgreSQL.
 - Run `npm install`, copy `.env.example` to `.env`, set database/admin/auth values, then run `npm run db:generate` and `npm run db:push`.
-- Configure Resend and OpenAI environment variables as described in `.env.example`.
+- Configure the Resend environment variables as described in `.env.example`.
 - Run `npm run dev`.
 
 ## Commands
@@ -57,11 +55,10 @@ A premium, modern storefront for a UK artisan cookie business, built incremental
 
 Customers choose cash or card payment on collection. Orders start unpaid, and admins record payment received before fulfilment. Customer and business notifications are sent through the Resend email outbox. Until a sending domain is verified, Resend account restrictions may limit recipients.
 
-## FAQ and AI support
+## FAQs and business information
 
 - Manage published and draft FAQ/content at `/admin/content`; public FAQs are at `/faq`.
-- Add `OPENAI_API_KEY` to enable the server-side support assistant.
-- Only published FAQ/content records are included in chatbot knowledge.
+- The AI support chatbot is not included, so the website makes no OpenAI API requests. Customers can use the FAQs page or contact the business for further help.
 
 ## Testing
 
