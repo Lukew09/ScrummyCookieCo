@@ -1,0 +1,1 @@
+The order-settings page allows an authenticated admin to set the basket cookie count at which the customer sees the large-order collection-time notice. The default is 24 cookies. The value is stored in the existing SiteContent table under `large_order_cookie_threshold`.
